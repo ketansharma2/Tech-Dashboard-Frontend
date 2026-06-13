@@ -18,7 +18,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      router.push("/auth/login");
+      router.replace("/auth/login");
     }
   }, [isAuthenticated, isLoading, router]);
 
@@ -26,7 +26,6 @@ export default function Home() {
     try {
       await dispatch(logout()).unwrap();
       toast.success("Logged out successfully");
-      router.push("/auth/login");
     } catch (error) {
       toast.error("Logout failed");
     }

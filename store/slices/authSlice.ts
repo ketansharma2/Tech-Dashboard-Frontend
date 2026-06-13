@@ -76,8 +76,7 @@ export const logout = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       await authService.logout();
-      setAccessToken(null);
-      Cookies.remove("refreshToken");
+      return { success: true };
     } catch (error: any) {
       return rejectWithValue(
         error.response?.data?.message || "Logout failed."
@@ -167,6 +166,17 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         state.error = null;
         state.isLoading = false;
+        setAccessToken(null);
+        Cookies.remove("refreshToken");
+      })
+      .addCase(logout.rejected, (state) => {
+        state.user = null;
+        state.accessToken = null;
+        state.isAuthenticated = false;
+        state.error = null;
+        state.isLoading = false;
+        setAccessToken(null);
+        Cookies.remove("refreshToken");
       });
   },
 });
