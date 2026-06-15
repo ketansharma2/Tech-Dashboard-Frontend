@@ -6,10 +6,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { RootState, AppDispatch } from '@/store';
 import { fetchTasks } from '@/store/slices/taskSlice';
-import { TaskSidebar } from '@/components/tasks/TaskSidebar';
+import { Sidebar, MobileSidebar } from '@/components/layout/Sidebar';
 import { TaskDetailPanel } from '@/components/tasks/TaskDetailPanel';
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { VisuallyHidden } from '@/components/ui/visually-hidden';
 import { Button } from '@/components/ui/button';
 import { Menu, X } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
@@ -85,18 +83,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900 overflow-hidden">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex flex-shrink-0">
-        <TaskSidebar />
+        <Sidebar />
       </div>
 
       {/* Mobile Sidebar */}
-      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <VisuallyHidden>
-          <SheetTitle>Navigation Menu</SheetTitle>
-        </VisuallyHidden>
-        <SheetContent side="left" className="w-64 p-0" showCloseButton={false}>
-          <TaskSidebar isMobile onClose={() => setMobileMenuOpen(false)} />
-        </SheetContent>
-      </Sheet>
+      <MobileSidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">

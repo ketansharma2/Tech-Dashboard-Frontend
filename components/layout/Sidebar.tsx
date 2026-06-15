@@ -31,9 +31,6 @@ import {
   UserCheck,
   Video,
   CheckSquare,
-  ChartBar,
-  Users,
-  FolderKanban,
   Search,
   Plus,
   Settings,
@@ -60,11 +57,7 @@ const productivityItems: NavItem[] = [
   { id: 'tasks', label: 'Tasks', href: '/tasks', icon: CheckSquare, color: 'text-gray-500' },
 ];
 
-const managementItems: NavItem[] = [
-  { id: 'reports', label: 'Reports', href: '/reports', icon: ChartBar, color: 'text-orange-500' },
-  { id: 'team', label: 'Team', href: '/team', icon: Users, color: 'text-cyan-500' },
-  { id: 'projects', label: 'Projects', href: '/projects', icon: FolderKanban, color: 'text-indigo-500' },
-];
+const managementItems: NavItem[] = [];
 
 interface SidebarProps {
   className?: string;
@@ -272,33 +265,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ))}
         </div>
 
-        {!isCollapsed && <Separator className="my-3" />}
-
-        {/* Management Section */}
-        {!isCollapsed && (
-          <p className="px-3 py-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-            Management
-          </p>
-        )}
-        <div className="space-y-0.5 mt-1">
-          {managementItems.map((item) => (
-            <NavLink key={item.id} item={item} />
-          ))}
-        </div>
       </nav>
 
-      {/* New List Button */}
-      {!isCollapsed && (
-        <div className="p-3 border-t border-gray-200 dark:border-gray-700">
-          <Button
-            variant="ghost"
-            className="w-full justify-start text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            New list
-          </Button>
-        </div>
-      )}
+
     </div>
   );
 };

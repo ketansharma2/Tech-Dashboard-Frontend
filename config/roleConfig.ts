@@ -74,7 +74,7 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
     role: 'SUPERADMIN',
     label: 'Super Admin',
     description: 'Full system access with all permissions',
-    dashboardRoute: '/superadmin',
+    dashboardRoute: '/my-day',
     permissions: superAdminPermissions,
     navigationItems: [
       {
@@ -215,7 +215,7 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
     role: 'ADMIN',
     label: 'Admin',
     description: 'Organization-level administration',
-    dashboardRoute: '/admin',
+    dashboardRoute: '/my-day',
     permissions: adminPermissions,
     navigationItems: [
       {
@@ -301,7 +301,7 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
     role: 'HOD',
     label: 'Head of Department',
     description: 'Department-level management',
-    dashboardRoute: '/hod',
+    dashboardRoute: '/my-day',
     permissions: hodPermissions,
     navigationItems: [
       {
@@ -373,7 +373,7 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
     role: 'LEAD',
     label: 'Team Lead',
     description: 'Team-level management and coordination',
-    dashboardRoute: '/lead',
+    dashboardRoute: '/my-day',
     permissions: leadPermissions,
     navigationItems: [
       {
@@ -445,7 +445,7 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
     role: 'ASSOCIATE',
     label: 'Associate',
     description: 'Individual contributor access',
-    dashboardRoute: '/associate',
+    dashboardRoute: '/my-day',
     permissions: associatePermissions,
     navigationItems: [
       {
