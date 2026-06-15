@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { cn } from '@/lib/utils';
 import { AppDispatch, RootState } from '@/store';
@@ -9,6 +9,7 @@ import {
   toggleTaskComplete,
   toggleTaskImportant,
   toggleTaskMyDay,
+  updateTask,
 } from '@/store/slices/taskSlice';
 import { Task, PRIORITY_CONFIG } from '@/types/task.types';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +20,20 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+} from '@/components/ui/context-menu';
 import {
   Star,
   Sun,
@@ -33,27 +47,49 @@ import {
   Trash2,
   Edit,
   User,
+  Copy,
+  FolderKanban,
+  CalendarDays,
 } from 'lucide-react';
 import { format, parseISO, isToday, isTomorrow, isPast } from 'date-fns';
 
 interface TaskCardProps {
   task: Task;
   onDelete?: (taskId: string) => void;
+  onEdit?: (task: Task) => void;
 }
 
-export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
+export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { selectedTask } = useSelector((state: RootState) => state.tasks);
   const isSelected = selectedTask?.id === task.id;
+  const [clickTimeout, setClickTimeout] = useState<NodeJS.Timeout | null>(null);
 
   const handleClick = () => {
-    // If the same task is already selected, deselect it
-    if (isSelected) {
-      dispatch(setSelectedTask(null));
+    // Single click - select task and show details panel
+    if (clickTimeout) {
+      // This is a double click
+      clearTimeout(clickTimeout);
+      setClickTimeout(null);
+      handleDoubleClick();
     } else {
-      // Otherwise, select the new task
-      dispatch(setSelectedTask(task));
+      // Wait to see if it's a double click
+      const timeout = setTimeout(() => {
+        // Single click confirmed
+        if (isSelected) {
+          dispatch(setSelectedTask(null));
+        } else {
+          dispatch(setSelectedTask(task));
+        }
+        setClickTimeout(null);
+      }, 250);
+      setClickTimeout(timeout);
     }
+  };
+
+  const handleDoubleClick = () => {
+    // Double click - open full edit modal
+    onEdit?.(task);
   };
 
   const handleToggleComplete = (e: React.MouseEvent) => {
@@ -69,6 +105,12 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
   const handleToggleMyDay = (e: React.MouseEvent) => {
     e.stopPropagation();
     dispatch(toggleTaskMyDay({ taskId: task.id, isMyDay: !task.isMyDay }));
+  };
+
+  const handleToggleCancel = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const newStatus = task.status === 'CANCELLED' ? 'TODO' : 'CANCELLED';
+    dispatch(updateTask({ id: task.id, status: newStatus }));
   };
 
   const formatDueDate = (dateStr: string) => {
@@ -88,17 +130,99 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
 
   const priorityConfig = PRIORITY_CONFIG[task.priority];
 
+  // Context menu actions
+  const contextMenuActions = (
+    <>
+      <ContextMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleToggleImportant(e); }}>
+        <Star className="h-4 w-4 mr-2" />
+        {task.isImportant ? 'Remove from Important' : 'Mark as Important'}
+      </ContextMenuItem>
+      <ContextMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleToggleComplete(e); }}>
+        <CheckCircle2 className="h-4 w-4 mr-2" />
+        {task.isCompleted ? 'Mark as Incomplete' : 'Mark as Complete'}
+      </ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>
+          <CalendarDays className="h-4 w-4 mr-2" />
+          Due Date
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent>
+          <ContextMenuItem onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            <Sun className="h-4 w-4 mr-2" />
+            Today
+          </ContextMenuItem>
+          <ContextMenuItem onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            <Calendar className="h-4 w-4 mr-2" />
+            Tomorrow
+          </ContextMenuItem>
+          <ContextMenuItem onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            <CalendarDays className="h-4 w-4 mr-2" />
+            Pick Date
+          </ContextMenuItem>
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>
+          <User className="h-4 w-4 mr-2" />
+          Assign User
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent>
+          <ContextMenuItem onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            Assign to me
+          </ContextMenuItem>
+          <ContextMenuItem onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            Assign to someone else
+          </ContextMenuItem>
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>
+          <FolderKanban className="h-4 w-4 mr-2" />
+          Move to Project
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent>
+          <ContextMenuItem onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            Project 1
+          </ContextMenuItem>
+          <ContextMenuItem onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            Project 2
+          </ContextMenuItem>
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+      <ContextMenuSeparator />
+      <ContextMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); }}>
+        <Copy className="h-4 w-4 mr-2" />
+        Duplicate Task
+      </ContextMenuItem>
+      <ContextMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleDoubleClick(); }}>
+        <Edit className="h-4 w-4 mr-2" />
+        Edit Task
+      </ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuItem 
+        onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleToggleCancel(e); }}
+        className={task.status === 'CANCELLED' ? 'text-blue-600 focus:text-blue-600' : 'text-orange-600 focus:text-orange-600'}
+      >
+        <Circle className="h-4 w-4 mr-2" />
+        {task.status === 'CANCELLED' ? 'Uncancel Task' : 'Cancel Task'}
+      </ContextMenuItem>
+    </>
+  );
+
   return (
-    <div
-      onClick={handleClick}
-      className={cn(
-        'group flex items-start gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg border transition-all duration-200 cursor-pointer',
-        isSelected 
-          ? 'border-blue-500 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md' 
-          : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm',
-        task.isCompleted && 'opacity-60'
-      )}
-    >
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div
+          onClick={handleClick}
+          className={cn(
+            'group flex items-start gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg border transition-all duration-200 cursor-pointer',
+            isSelected 
+              ? 'border-blue-500 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md' 
+              : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm',
+            task.isCompleted && 'opacity-60'
+          )}
+        >
       {/* Checkbox */}
       <button
         onClick={handleToggleComplete}
@@ -232,22 +356,89 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <DropdownMenuItem onClick={handleClick}>
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleToggleImportant(e); }}>
+              <Star className="h-4 w-4 mr-2" />
+              {task.isImportant ? 'Remove from Important' : 'Mark as Important'}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleToggleComplete(e); }}>
+              <CheckCircle2 className="h-4 w-4 mr-2" />
+              {task.isCompleted ? 'Mark as Incomplete' : 'Mark as Complete'}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <CalendarDays className="h-4 w-4 mr-2" />
+                Due Date
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                  <Sun className="h-4 w-4 mr-2" />
+                  Today
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                  <Calendar className="h-4 w-4 mr-2" />
+                  Tomorrow
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                  <CalendarDays className="h-4 w-4 mr-2" />
+                  Pick Date
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <User className="h-4 w-4 mr-2" />
+                Assign User
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                  Assign to me
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                  Assign to someone else
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <FolderKanban className="h-4 w-4 mr-2" />
+                Move to Project
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                  Project 1
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                  Project 2
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); }}>
+              <Copy className="h-4 w-4 mr-2" />
+              Duplicate Task
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDoubleClick(); }}>
               <Edit className="h-4 w-4 mr-2" />
-              Edit
+              Edit Task
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={() => onDelete?.(task.id)}
-              className="text-red-600"
+              onClick={(e) => { e.stopPropagation(); handleToggleCancel(e); }}
+              className={task.status === 'CANCELLED' ? 'text-blue-600' : 'text-orange-600'}
             >
-              <Trash2 className="h-4 w-4 mr-2" />
-              Delete
+              <Circle className="h-4 w-4 mr-2" />
+              {task.status === 'CANCELLED' ? 'Uncancel Task' : 'Cancel Task'}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </div>
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        {contextMenuActions}
+      </ContextMenuContent>
+    </ContextMenu>
   );
 };
 
