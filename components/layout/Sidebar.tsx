@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { VisuallyHidden } from '@/components/ui/visually-hidden';
 import { 
   LayoutDashboard, 
   Users, 
@@ -50,6 +51,7 @@ interface SidebarItemProps {
   item: NavigationItem;
   level?: number;
   isMobile?: boolean;
+  isCollapsed?: boolean;
   onItemClick?: () => void;
 }
 
@@ -57,6 +59,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   item, 
   level = 0, 
   isMobile = false, 
+  isCollapsed = false,
   onItemClick 
 }) => {
   const pathname = usePathname();
@@ -81,13 +84,14 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   };
 
   const baseClasses = cn(
-    'flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200',
+    'flex items-center px-3 py-2 rounded-lg transition-all duration-200',
     'hover:bg-gray-100 dark:hover:bg-gray-800',
     isActive && 'bg-primary/10 text-primary font-medium',
-    isMobile && 'w-full justify-between'
+    isMobile && 'w-full justify-between',
+    isCollapsed && 'justify-center'
   );
 
-  const indentClass = level > 0 ? `ml-${Math.min(level * 4, 12)}` : '';
+  const indentClass = level > 0 && !isCollapsed ? `ml-${Math.min(level * 4, 12)}` : '';
 
   if (hasChildren) {
     return (
@@ -97,23 +101,25 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
           className={cn(baseClasses, indentClass, 'w-full')}
         >
           <div className="flex items-center gap-3">
-            {Icon && <Icon className="h-4 w-4" />}
-            <span className="text-sm">{item.label}</span>
+            {Icon && <Icon className="h-4 w-4 flex-shrink-0" />}
+            {!isCollapsed && <span className="text-sm">{item.label}</span>}
           </div>
-          <div className="flex items-center gap-2">
-            {item.badge && (
-              <Badge variant={item.badge.variant} className="text-xs">
-                {item.badge.text}
-              </Badge>
-            )}
-            {isExpanded ? (
-              <ChevronDown className="h-4 w-4" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
-            )}
-          </div>
+          {!isCollapsed && (
+            <div className="flex items-center gap-2">
+              {item.badge && (
+                <Badge variant={item.badge.variant} className="text-xs">
+                  {item.badge.text}
+                </Badge>
+              )}
+              {isExpanded ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </div>
+          )}
         </button>
-        {isExpanded && item.children && (
+        {isExpanded && item.children && !isCollapsed && (
           <div className="mt-1 space-y-1">
             {item.children.map((child) => (
               <SidebarItem
@@ -121,6 +127,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
                 item={child}
                 level={level + 1}
                 isMobile={isMobile}
+                isCollapsed={isCollapsed}
                 onItemClick={onItemClick}
               />
             ))}
@@ -137,10 +144,10 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
       onClick={onItemClick}
     >
       <div className="flex items-center gap-3">
-        {Icon && <Icon className="h-4 w-4" />}
-        <span className="text-sm">{item.label}</span>
+        {Icon && <Icon className="h-4 w-4 flex-shrink-0" />}
+        {!isCollapsed && <span className="text-sm">{item.label}</span>}
       </div>
-      {item.badge && (
+      {!isCollapsed && item.badge && (
         <Badge variant={item.badge.variant} className="text-xs">
           {item.badge.text}
         </Badge>
@@ -190,7 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
         {navigationItems.map((item) => (
-          <SidebarItem key={item.id} item={item} />
+          <SidebarItem key={item.id} item={item} isCollapsed={isCollapsed} />
         ))}
       </nav>
 
@@ -221,7 +228,10 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent side="left" className="w-64 p-0">
+      <VisuallyHidden>
+        <SheetTitle>Navigation Menu</SheetTitle>
+      </VisuallyHidden>
+      <SheetContent side="left" className="w-64 p-0" showCloseButton={false}>
         <div className="flex flex-col h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
