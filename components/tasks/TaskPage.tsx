@@ -8,6 +8,7 @@ import { createTask, deleteTask, setSelectedTask } from '@/store/slices/taskSlic
 import { Task, TaskCategory, PRIORITY_CONFIG } from '@/types/task.types';
 import { TaskCard } from './TaskCard';
 import { TaskListSkeleton } from './TaskListSkeleton';
+import { FilterChips, FilterState } from './FilterChips';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -68,6 +69,13 @@ export const TaskPage: React.FC<TaskPageProps> = ({
   const [showCompleted, setShowCompleted] = useState(false);
   const [sortBy, setSortBy] = useState<'dueDate' | 'priority' | 'createdAt' | 'title'>('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [localFilters, setLocalFilters] = useState<FilterState>({
+    priorities: [],
+    statuses: [],
+    projects: [],
+    assignees: [],
+    tags: [],
+  });
 
   // Filter tasks based on category
   const filteredTasks = useMemo(() => {
@@ -106,6 +114,47 @@ export const TaskPage: React.FC<TaskPageProps> = ({
       );
     }
 
+    // Priority filter
+    if (localFilters.priorities.length > 0) {
+      result = result.filter(t => localFilters.priorities.includes(t.priority));
+    }
+
+    // Status filter
+    if (localFilters.statuses.length > 0) {
+      result = result.filter(t => localFilters.statuses.includes(t.status));
+    }
+
+    // Due date filter
+    if (localFilters.dueDateRange) {
+      const now = new Date();
+      const todayStart = new Date(now);
+      todayStart.setHours(0, 0, 0, 0);
+      const todayEnd = new Date(now);
+      todayEnd.setHours(23, 59, 59, 999);
+      
+      result = result.filter(t => {
+        if (!t.dueDate) return false;
+        const dueDate = parseISO(t.dueDate);
+        
+        switch (localFilters.dueDateRange) {
+          case 'today':
+            return isToday(dueDate);
+          case 'this-week':
+            const weekEnd = new Date(todayStart);
+            weekEnd.setDate(weekEnd.getDate() + 7);
+            return dueDate >= todayStart && dueDate <= weekEnd;
+          case 'this-month':
+            const monthEnd = new Date(todayStart);
+            monthEnd.setDate(monthEnd.getDate() + 30);
+            return dueDate >= todayStart && dueDate <= monthEnd;
+          case 'overdue':
+            return dueDate < todayStart && !t.isCompleted;
+          default:
+            return true;
+        }
+      });
+    }
+
     // Completed filter
     if (!showCompleted) {
       result = result.filter(t => !t.isCompleted);
@@ -139,7 +188,7 @@ export const TaskPage: React.FC<TaskPageProps> = ({
     });
 
     return result;
-  }, [tasks, filter, searchQuery, showCompleted, sortBy, sortOrder]);
+  }, [tasks, filter, searchQuery, showCompleted, sortBy, sortOrder, localFilters]);
 
   const completedCount = useMemo(() => {
     return tasks.filter(t => {
@@ -249,59 +298,23 @@ export const TaskPage: React.FC<TaskPageProps> = ({
 
       {/* Task List Area */}
       <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-gray-900">
-        {/* Filters */}
-        <div className="flex-shrink-0 px-4 py-2 flex items-center gap-2 border-b border-gray-200 dark:border-gray-700">
-          <div className="relative flex-1 max-w-xs">
+        {/* Search and Filters */}
+        <div className="flex-shrink-0 px-4 py-3 space-y-3 border-b border-gray-200 dark:border-gray-700">
+          <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
             <Input
               placeholder="Search tasks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-8 text-sm"
+              className="pl-9 h-9 text-sm"
             />
           </div>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1 h-8">
-                {sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />}
-                Sort
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => toggleSort('createdAt')}>
-                Date created {sortBy === 'createdAt' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => toggleSort('dueDate')}>
-                Due date {sortBy === 'dueDate' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => toggleSort('priority')}>
-                Priority {sortBy === 'priority' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => toggleSort('title')}>
-                Alphabetically {sortBy === 'title' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1 h-8">
-                <Filter className="h-4 w-4" />
-                Filter
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuCheckboxItem
-                checked={showCompleted}
-                onCheckedChange={setShowCompleted}
-              >
-                Show completed ({completedCount})
-              </DropdownMenuCheckboxItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* Filter Chips */}
+          <FilterChips
+            filters={localFilters}
+            onFiltersChange={setLocalFilters}
+          />
         </div>
 
         {/* Task List */}
