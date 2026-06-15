@@ -23,7 +23,6 @@ import {
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAppSelector } from "@/hooks/useAppSelector";
 import { login } from "@/store/slices/authSlice";
-import { getRoleRedirect } from "@/config/roleConfig";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -61,17 +60,11 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginFormValues) => {
     try {
-      const result = await dispatch(login(data)).unwrap();
+      await dispatch(login(data)).unwrap();
       toast.success("Login successful!");
       
-      // Immediately redirect based on user role from login response
-      if (result.user?.role) {
-        const dashboardPath = getRoleRedirect(result.user.role);
-        router.replace(dashboardPath);
-      } else {
-        // Fallback to root if role not available
-        router.replace("/");
-      }
+      // Redirect to task-first experience (My Day)
+      router.replace("/my-day");
     } catch (err: any) {
       toast.error(err || "Login failed. Please try again.");
     }

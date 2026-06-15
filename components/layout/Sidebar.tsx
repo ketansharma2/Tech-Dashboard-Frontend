@@ -1,160 +1,70 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useSelector, useDispatch } from 'react-redux';
 import { cn } from '@/lib/utils';
+import { RootState, AppDispatch } from '@/store';
+import { logout } from '@/store/slices/authSlice';
+import { useAuth } from '@/hooks/usePermissions';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { Separator } from '@/components/ui/separator';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { VisuallyHidden } from '@/components/ui/visually-hidden';
-import { 
-  LayoutDashboard, 
-  Users, 
-  Building2, 
-  FolderKanban, 
-  ChartBar, 
-  Settings, 
-  Server, 
-  Shield, 
-  FileText, 
-  BarChart3, 
-  TrendingUp, 
-  Download, 
-  CheckSquare, 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  LayoutDashboard,
+  Sun,
+  Star,
+  Calendar,
+  UserCheck,
+  Video,
+  CheckSquare,
+  ChartBar,
+  Users,
+  FolderKanban,
+  Search,
+  Plus,
+  Settings,
+  LogOut,
+  ChevronDown,
   Menu,
   X,
-  ChevronDown,
-  ChevronRight
 } from 'lucide-react';
-import { useNavigation } from '@/hooks/usePermissions';
-import { NavigationItem } from '@/types/permissions.types';
 
-// Icon mapping
-const iconMap: Record<string, React.ComponentType<any>> = {
-  LayoutDashboard,
-  Users,
-  Building2,
-  FolderKanban,
-  ChartBar,
-  Settings,
-  Server,
-  Shield,
-  FileText,
-  BarChart3,
-  TrendingUp,
-  Download,
-  CheckSquare,
-};
-
-interface SidebarItemProps {
-  item: NavigationItem;
-  level?: number;
-  isMobile?: boolean;
-  isCollapsed?: boolean;
-  onItemClick?: () => void;
+interface NavItem {
+  id: string;
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  color?: string;
 }
 
-const SidebarItem: React.FC<SidebarItemProps> = ({ 
-  item, 
-  level = 0, 
-  isMobile = false, 
-  isCollapsed = false,
-  onItemClick 
-}) => {
-  const pathname = usePathname();
-  const [isExpanded, setIsExpanded] = useState(false);
-  const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-  const Icon = iconMap[item.icon];
-  const hasChildren = item.children && item.children.length > 0;
+const productivityItems: NavItem[] = [
+  { id: 'my-day', label: 'My Day', href: '/my-day', icon: Sun, color: 'text-yellow-500' },
+  { id: 'important', label: 'Important', href: '/important', icon: Star, color: 'text-red-500' },
+  { id: 'planned', label: 'Planned', href: '/planned', icon: Calendar, color: 'text-green-500' },
+  { id: 'assigned', label: 'Assigned to me', href: '/assigned', icon: UserCheck, color: 'text-blue-500' },
+  { id: 'meetings', label: 'Meetings', href: '/meetings', icon: Video, color: 'text-purple-500' },
+  { id: 'tasks', label: 'Tasks', href: '/tasks', icon: CheckSquare, color: 'text-gray-500' },
+];
 
-  // Auto-expand if current path is in children
-  useEffect(() => {
-    if (hasChildren && item.children?.some(child => pathname === child.href)) {
-      setIsExpanded(true);
-    }
-  }, [pathname, hasChildren, item.children]);
-
-  const handleClick = () => {
-    if (hasChildren) {
-      setIsExpanded(!isExpanded);
-    } else {
-      onItemClick?.();
-    }
-  };
-
-  const baseClasses = cn(
-    'flex items-center px-3 py-2 rounded-lg transition-all duration-200',
-    'hover:bg-gray-100 dark:hover:bg-gray-800',
-    isActive && 'bg-primary/10 text-primary font-medium',
-    isMobile && 'w-full justify-between',
-    isCollapsed && 'justify-center'
-  );
-
-  const indentClass = level > 0 && !isCollapsed ? `ml-${Math.min(level * 4, 12)}` : '';
-
-  if (hasChildren) {
-    return (
-      <div className="w-full">
-        <button
-          onClick={handleClick}
-          className={cn(baseClasses, indentClass, 'w-full')}
-        >
-          <div className="flex items-center gap-3">
-            {Icon && <Icon className="h-4 w-4 flex-shrink-0" />}
-            {!isCollapsed && <span className="text-sm">{item.label}</span>}
-          </div>
-          {!isCollapsed && (
-            <div className="flex items-center gap-2">
-              {item.badge && (
-                <Badge variant={item.badge.variant} className="text-xs">
-                  {item.badge.text}
-                </Badge>
-              )}
-              {isExpanded ? (
-                <ChevronDown className="h-4 w-4" />
-              ) : (
-                <ChevronRight className="h-4 w-4" />
-              )}
-            </div>
-          )}
-        </button>
-        {isExpanded && item.children && !isCollapsed && (
-          <div className="mt-1 space-y-1">
-            {item.children.map((child) => (
-              <SidebarItem
-                key={child.id}
-                item={child}
-                level={level + 1}
-                isMobile={isMobile}
-                isCollapsed={isCollapsed}
-                onItemClick={onItemClick}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <Link
-      href={item.href}
-      className={cn(baseClasses, indentClass)}
-      onClick={onItemClick}
-    >
-      <div className="flex items-center gap-3">
-        {Icon && <Icon className="h-4 w-4 flex-shrink-0" />}
-        {!isCollapsed && <span className="text-sm">{item.label}</span>}
-      </div>
-      {!isCollapsed && item.badge && (
-        <Badge variant={item.badge.variant} className="text-xs">
-          {item.badge.text}
-        </Badge>
-      )}
-    </Link>
-  );
-};
+const managementItems: NavItem[] = [
+  { id: 'reports', label: 'Reports', href: '/reports', icon: ChartBar, color: 'text-orange-500' },
+  { id: 'team', label: 'Team', href: '/team', icon: Users, color: 'text-cyan-500' },
+  { id: 'projects', label: 'Projects', href: '/projects', icon: FolderKanban, color: 'text-indigo-500' },
+];
 
 interface SidebarProps {
   className?: string;
@@ -162,55 +72,233 @@ interface SidebarProps {
   onToggleCollapse?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ 
-  className, 
+export const Sidebar: React.FC<SidebarProps> = ({
+  className,
   isCollapsed = false,
-  onToggleCollapse 
+  onToggleCollapse,
 }) => {
-  const navigationItems = useNavigation();
+  const pathname = usePathname();
+  const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
+  const { user } = useAuth();
+  const { tasks } = useSelector((state: RootState) => state.tasks);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleLogout = async () => {
+    await dispatch(logout());
+    router.push('/auth/login');
+  };
+
+  const getTaskCount = (itemId: string): number => {
+    switch (itemId) {
+      case 'my-day':
+        return tasks.filter(t => t.isMyDay && !t.isCompleted).length;
+      case 'important':
+        return tasks.filter(t => t.isImportant && !t.isCompleted).length;
+      case 'planned':
+        return tasks.filter(t => t.dueDate && !t.isCompleted).length;
+      case 'assigned':
+        return tasks.filter(t => t.assigneeId && !t.isCompleted).length;
+      case 'meetings':
+        return tasks.filter(t => t.isMeeting && !t.isCompleted).length;
+      case 'tasks':
+        return tasks.filter(t => !t.isCompleted).length;
+      default:
+        return 0;
+    }
+  };
+
+  const isActive = (href: string) => {
+    return pathname === href || pathname.startsWith(href + '/');
+  };
+
+  const NavLink: React.FC<{ item: NavItem; onItemClick?: () => void }> = ({ item, onItemClick }) => {
+    const Icon = item.icon;
+    const active = isActive(item.href);
+    const count = getTaskCount(item.id);
+
+    return (
+      <Link
+        href={item.href}
+        onClick={onItemClick}
+        className={cn(
+          'flex items-center justify-between px-3 py-2 rounded-md transition-all duration-200 group',
+          'hover:bg-gray-100 dark:hover:bg-gray-800',
+          active && 'bg-blue-50 dark:bg-blue-900/20'
+        )}
+      >
+        <div className="flex items-center gap-3">
+          <Icon
+            className={cn(
+              'h-5 w-5 flex-shrink-0',
+              active ? 'text-blue-600 dark:text-blue-400' : item.color || 'text-gray-500'
+            )}
+          />
+          {!isCollapsed && (
+            <span
+              className={cn(
+                'text-sm font-medium truncate',
+                active
+                  ? 'text-blue-600 dark:text-blue-400'
+                  : 'text-gray-700 dark:text-gray-300'
+              )}
+            >
+              {item.label}
+            </span>
+          )}
+        </div>
+        {!isCollapsed && count > 0 && (
+          <Badge
+            variant="secondary"
+            className={cn(
+              'text-xs min-w-[20px] h-5 justify-center',
+              active && 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'
+            )}
+          >
+            {count}
+          </Badge>
+        )}
+      </Link>
+    );
+  };
 
   return (
     <div
       className={cn(
-        'flex flex-col h-full bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 transition-all duration-300',
+        'flex flex-col h-full bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700',
         isCollapsed ? 'w-16' : 'w-64',
+        'transition-all duration-300',
         className
       )}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-        {!isCollapsed && (
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-            Dashboard
-          </h2>
-        )}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onToggleCollapse}
-          className="h-8 w-8 p-0"
-        >
-          <Menu className="h-4 w-4" />
-        </Button>
+      {/* User Profile Header */}
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+              <Avatar className="h-8 w-8">
+                <AvatarFallback className="bg-blue-500 text-white text-sm">
+                  {user?.firstName?.[0]}{user?.lastName?.[0]}
+                </AvatarFallback>
+              </Avatar>
+              {!isCollapsed && (
+                <>
+                  <div className="flex-1 text-left min-w-0">
+                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      {user?.firstName} {user?.lastName}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                      {user?.email}
+                    </p>
+                  </div>
+                  <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                </>
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <Settings className="mr-2 h-4 w-4" />
+              Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+
+      {/* Search */}
+      {!isCollapsed && (
+        <div className="p-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              placeholder="Search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 h-9 bg-gray-50 dark:bg-gray-800 border-0"
+            />
+          </div>
+        </div>
+      )}
 
       {/* Navigation */}
-      <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-        {navigationItems.map((item) => (
-          <SidebarItem key={item.id} item={item} isCollapsed={isCollapsed} />
-        ))}
+      <nav className="flex-1 overflow-y-auto px-2 py-2">
+        {/* Dashboard */}
+        <Link
+          href="/dashboard"
+          className={cn(
+            'flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-200 mb-1',
+            'hover:bg-gray-100 dark:hover:bg-gray-800',
+            pathname === '/dashboard' && 'bg-blue-50 dark:bg-blue-900/20'
+          )}
+        >
+          <LayoutDashboard
+            className={cn(
+              'h-5 w-5 flex-shrink-0',
+              pathname === '/dashboard' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500'
+            )}
+          />
+          {!isCollapsed && (
+            <span
+              className={cn(
+                'text-sm font-medium',
+                pathname === '/dashboard'
+                  ? 'text-blue-600 dark:text-blue-400'
+                  : 'text-gray-700 dark:text-gray-300'
+              )}
+            >
+              Dashboard
+            </span>
+          )}
+        </Link>
+
+        {!isCollapsed && <Separator className="my-3" />}
+
+        {/* Personal Productivity Section */}
+        {!isCollapsed && (
+          <p className="px-3 py-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+            Personal
+          </p>
+        )}
+        <div className="space-y-0.5 mt-1">
+          {productivityItems.map((item) => (
+            <NavLink key={item.id} item={item} />
+          ))}
+        </div>
+
+        {!isCollapsed && <Separator className="my-3" />}
+
+        {/* Management Section */}
+        {!isCollapsed && (
+          <p className="px-3 py-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+            Management
+          </p>
+        )}
+        <div className="space-y-0.5 mt-1">
+          {managementItems.map((item) => (
+            <NavLink key={item.id} item={item} />
+          ))}
+        </div>
       </nav>
 
-      {/* Footer */}
-      <div className="p-4 border-t border-gray-200 dark:border-gray-700">
-        {!isCollapsed ? (
-          <div className="text-xs text-gray-500 dark:text-gray-400">
-            ERP Dashboard v1.0
-          </div>
-        ) : (
-          <div className="h-2 w-2 bg-gray-300 dark:bg-gray-600 rounded-full mx-auto"></div>
-        )}
-      </div>
+      {/* New List Button */}
+      {!isCollapsed && (
+        <div className="p-3 border-t border-gray-200 dark:border-gray-700">
+          <Button
+            variant="ghost"
+            className="w-full justify-start text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            New list
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
@@ -220,53 +308,17 @@ interface MobileSidebarProps {
   onClose: () => void;
 }
 
-export const MobileSidebar: React.FC<MobileSidebarProps> = ({ 
-  isOpen, 
-  onClose 
+export const MobileSidebar: React.FC<MobileSidebarProps> = ({
+  isOpen,
+  onClose,
 }) => {
-  const navigationItems = useNavigation();
-
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
       <VisuallyHidden>
         <SheetTitle>Navigation Menu</SheetTitle>
       </VisuallyHidden>
       <SheetContent side="left" className="w-64 p-0" showCloseButton={false}>
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Dashboard
-            </h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="h-8 w-8 p-0"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-
-          {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-            {navigationItems.map((item) => (
-              <SidebarItem
-                key={item.id}
-                item={item}
-                isMobile={true}
-                onItemClick={onClose}
-              />
-            ))}
-          </nav>
-
-          {/* Footer */}
-          <div className="p-4 border-t border-gray-200 dark:border-gray-700">
-            <div className="text-xs text-gray-500 dark:text-gray-400">
-              ERP Dashboard v1.0
-            </div>
-          </div>
-        </div>
+        <Sidebar isCollapsed={false} />
       </SheetContent>
     </Sheet>
   );

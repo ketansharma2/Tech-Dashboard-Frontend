@@ -85,6 +85,13 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
         roles: ['SUPERADMIN'],
       },
       {
+        id: 'tasks',
+        label: 'Tasks',
+        href: '/tasks/my-day',
+        icon: 'ListTodo',
+        roles: ['SUPERADMIN'],
+      },
+      {
         id: 'users',
         label: 'Users',
         href: '/superadmin/users',
@@ -219,6 +226,13 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
         roles: ['ADMIN'],
       },
       {
+        id: 'tasks',
+        label: 'Tasks',
+        href: '/tasks/my-day',
+        icon: 'ListTodo',
+        roles: ['ADMIN'],
+      },
+      {
         id: 'users',
         label: 'Users',
         href: '/admin/users',
@@ -314,8 +328,8 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
       {
         id: 'tasks',
         label: 'Tasks',
-        href: '/hod/tasks',
-        icon: 'CheckSquare',
+        href: '/tasks/my-day',
+        icon: 'ListTodo',
         roles: ['HOD'],
       },
       {
@@ -379,8 +393,8 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
       {
         id: 'tasks',
         label: 'Tasks',
-        href: '/lead/tasks',
-        icon: 'CheckSquare',
+        href: '/tasks/my-day',
+        icon: 'ListTodo',
         roles: ['LEAD'],
       },
       {
@@ -451,10 +465,9 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
       {
         id: 'tasks',
         label: 'My Tasks',
-        href: '/associate/tasks',
-        icon: 'CheckSquare',
+        href: '/tasks/my-day',
+        icon: 'ListTodo',
         roles: ['ASSOCIATE'],
-        badge: { text: '5', variant: 'destructive' },
       },
       {
         id: 'reports',

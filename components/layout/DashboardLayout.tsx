@@ -7,7 +7,6 @@ import { RootState } from '@/store';
 import { useAuth, usePermissions } from '@/hooks/usePermissions';
 import { AccessControl } from '@/utils/permissions';
 import { Sidebar, MobileSidebar } from './Sidebar';
-import { Navbar } from './Navbar';
 import { Button } from '@/components/ui/button';
 import { Shield, AlertTriangle } from 'lucide-react';
 
@@ -152,12 +151,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Navbar */}
-        <Navbar
-          title={title}
-          onMenuClick={() => setMobileSidebarOpen(true)}
-          showMobileMenu={true}
-        />
+
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-6">

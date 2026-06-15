@@ -3,6 +3,16 @@ import type { NextRequest } from "next/server";
 
 // Protected route patterns that require authentication
 const protectedRoutes = [
+  '/dashboard',
+  '/my-day',
+  '/important',
+  '/planned',
+  '/assigned',
+  '/meetings',
+  '/tasks',
+  '/reports',
+  '/team',
+  '/projects',
   '/superadmin',
   '/admin', 
   '/hod',
