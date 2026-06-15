@@ -23,6 +23,7 @@ import {
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAppSelector } from "@/hooks/useAppSelector";
 import { login } from "@/store/slices/authSlice";
+import { getRoleRedirect } from "@/config/roleConfig";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -34,7 +35,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { isLoading, error } = useAppSelector((state) => state.auth);
+  const { isLoading, error, isAuthenticated } = useAppSelector((state) => state.auth);
   const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<LoginFormValues>({
@@ -51,11 +52,26 @@ export default function LoginPage() {
     }
   }, [error]);
 
+  // If already authenticated, redirect to dashboard
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.replace("/");
+    }
+  }, [isAuthenticated, router]);
+
   const onSubmit = async (data: LoginFormValues) => {
     try {
-      await dispatch(login(data)).unwrap();
+      const result = await dispatch(login(data)).unwrap();
       toast.success("Login successful!");
-      router.push("/");
+      
+      // Immediately redirect based on user role from login response
+      if (result.user?.role) {
+        const dashboardPath = getRoleRedirect(result.user.role);
+        router.replace(dashboardPath);
+      } else {
+        // Fallback to root if role not available
+        router.replace("/");
+      }
     } catch (err: any) {
       toast.error(err || "Login failed. Please try again.");
     }
