@@ -9,6 +9,7 @@ import { Task, TaskCategory, PRIORITY_CONFIG } from '@/types/task.types';
 import { TaskCard } from './TaskCard';
 import { TaskListSkeleton } from './TaskListSkeleton';
 import { FilterChips, FilterState } from './FilterChips';
+import { VoiceInput } from './VoiceInput';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -357,6 +358,9 @@ export const TaskPage: React.FC<TaskPageProps> = ({
               onChange={(e) => setNewTaskTitle(e.target.value)}
               className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0 px-0 text-sm"
               disabled={isCreating}
+            />
+            <VoiceInput 
+              onTranscript={(transcript) => setNewTaskTitle(prev => prev ? `${prev} ${transcript}` : transcript)}
             />
             {newTaskTitle.trim() && (
               <Button type="submit" size="sm" disabled={isCreating}>
