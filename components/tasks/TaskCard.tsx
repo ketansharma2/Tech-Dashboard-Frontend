@@ -6,10 +6,7 @@ import { cn } from '@/lib/utils';
 import { AppDispatch, RootState } from '@/store';
 import {
   setSelectedTask,
-  toggleTaskComplete,
-  toggleTaskImportant,
-  toggleTaskMyDay,
-  updateTask,
+  executeTaskAction,
 } from '@/store/slices/taskSlice';
 import { Task, PRIORITY_CONFIG } from '@/types/task.types';
 import { Badge } from '@/components/ui/badge';
@@ -94,23 +91,46 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
 
   const handleToggleComplete = (e: React.MouseEvent) => {
     e.stopPropagation();
-    dispatch(toggleTaskComplete({ taskId: task.id, isCompleted: !task.isCompleted }));
+    dispatch(executeTaskAction({
+      action: task.isCompleted ? 'UNCOMPLETE' : 'COMPLETE',
+      taskId: task.id,
+    }));
   };
 
   const handleToggleImportant = (e: React.MouseEvent) => {
     e.stopPropagation();
-    dispatch(toggleTaskImportant({ taskId: task.id, isImportant: !task.isImportant }));
+    dispatch(executeTaskAction({
+      action: 'TOGGLE_IMPORTANT',
+      taskId: task.id,
+      payload: { isImportant: !task.isImportant },
+    }));
   };
 
   const handleToggleMyDay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    dispatch(toggleTaskMyDay({ taskId: task.id, isMyDay: !task.isMyDay }));
+    dispatch(executeTaskAction({
+      action: 'TOGGLE_MY_DAY',
+      taskId: task.id,
+      payload: { isMyDay: !task.isMyDay },
+    }));
   };
 
   const handleToggleCancel = (e: React.MouseEvent) => {
     e.stopPropagation();
     const newStatus = task.status === 'CANCELLED' ? 'TODO' : 'CANCELLED';
-    dispatch(updateTask({ id: task.id, status: newStatus }));
+    dispatch(executeTaskAction({
+      action: 'CHANGE_STATUS',
+      taskId: task.id,
+      payload: { status: newStatus },
+    }));
+  };
+
+  const handleDuplicate = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    dispatch(executeTaskAction({
+      action: 'DUPLICATE',
+      taskId: task.id,
+    }));
   };
 
   const formatDueDate = (dateStr: string) => {
@@ -191,7 +211,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
         </ContextMenuSubContent>
       </ContextMenuSub>
       <ContextMenuSeparator />
-      <ContextMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); }}>
+      <ContextMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleDuplicate(e); }}>
         <Copy className="h-4 w-4 mr-2" />
         Duplicate Task
       </ContextMenuItem>
@@ -414,7 +434,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); }}>
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDuplicate(e); }}>
               <Copy className="h-4 w-4 mr-2" />
               Duplicate Task
             </DropdownMenuItem>

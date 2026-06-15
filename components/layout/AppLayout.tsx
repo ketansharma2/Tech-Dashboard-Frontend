@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { RootState, AppDispatch } from '@/store';
-import { fetchTasks, setSelectedTask } from '@/store/slices/taskSlice';
+import { queryTasks, setSelectedTask } from '@/store/slices/taskSlice';
 import { Sidebar, MobileSidebar } from '@/components/layout/Sidebar';
 import { TaskDetailPanel } from '@/components/tasks/TaskDetailPanel';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   // Initialize tasks on mount
   useEffect(() => {
     if (isAuthenticated && !isInitialized) {
-      dispatch(fetchTasks(undefined));
+      dispatch(queryTasks(undefined));
       setIsInitialized(true);
     }
   }, [dispatch, isAuthenticated, isInitialized]);

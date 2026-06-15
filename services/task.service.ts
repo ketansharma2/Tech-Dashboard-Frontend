@@ -1,9 +1,9 @@
 import axiosInstance from "@/lib/axios";
 import {
   Task,
-  CreateTaskPayload,
-  UpdateTaskPayload,
   TaskFilters,
+  TaskActionPayload,
+  TaskActionResult,
 } from "@/types/task.types";
 
 export interface TasksResponse {
@@ -29,7 +29,15 @@ export interface DashboardSummary {
 }
 
 export const taskService = {
-  async getTasks(filters?: TaskFilters): Promise<TasksResponse> {
+  async executeAction(actionPayload: TaskActionPayload): Promise<TaskActionResult> {
+    const response = await axiosInstance.post<TaskActionResult>(
+      "/tasks/action",
+      actionPayload
+    );
+    return response.data;
+  },
+
+  async queryTasks(filters?: TaskFilters): Promise<TasksResponse> {
     const params = new URLSearchParams();
 
     if (filters?.search) params.append("search", filters.search);
@@ -56,7 +64,7 @@ export const taskService = {
     if (filters?.sortBy) params.append("sortBy", filters.sortBy);
     if (filters?.sortOrder) params.append("sortOrder", filters.sortOrder);
 
-    const response = await axiosInstance.get<TasksResponse>("/tasks", {
+    const response = await axiosInstance.get<TasksResponse>("/tasks/query", {
       params,
     });
     return response.data;
@@ -64,50 +72,6 @@ export const taskService = {
 
   async getTask(id: string): Promise<Task> {
     const response = await axiosInstance.get<Task>(`/tasks/${id}`);
-    return response.data;
-  },
-
-  async createTask(payload: CreateTaskPayload): Promise<Task> {
-    const response = await axiosInstance.post<Task>("/tasks", payload);
-    return response.data;
-  },
-
-  async updateTask(id: string, payload: Omit<UpdateTaskPayload, 'id'>): Promise<Task> {
-    const response = await axiosInstance.patch<Task>(`/tasks/${id}`, payload);
-    return response.data;
-  },
-
-  async deleteTask(id: string): Promise<void> {
-    await axiosInstance.delete(`/tasks/${id}`);
-  },
-
-  async toggleComplete(id: string, isCompleted: boolean): Promise<Task> {
-    const response = await axiosInstance.patch<Task>(
-      `/tasks/${id}/complete`,
-      { isCompleted }
-    );
-    return response.data;
-  },
-
-  async toggleImportant(id: string, isImportant: boolean): Promise<Task> {
-    const response = await axiosInstance.patch<Task>(
-      `/tasks/${id}/important`,
-      { isImportant }
-    );
-    return response.data;
-  },
-
-  async toggleMyDay(id: string, isMyDay: boolean): Promise<Task> {
-    const response = await axiosInstance.patch<Task>(`/tasks/${id}/my-day`, {
-      isMyDay,
-    });
-    return response.data;
-  },
-
-  async assignTask(id: string, assigneeId: string | null): Promise<Task> {
-    const response = await axiosInstance.patch<Task>(`/tasks/${id}/assign`, {
-      assigneeId,
-    });
     return response.data;
   },
 

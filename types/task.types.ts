@@ -2,6 +2,49 @@ export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 export type TaskCategory = 'MY_DAY' | 'IMPORTANT' | 'PLANNED' | 'ASSIGNED_TO_ME' | 'MEETINGS' | 'TASKS';
 
+export type TaskActionType =
+  | 'CREATE'
+  | 'UPDATE'
+  | 'DELETE'
+  | 'COMPLETE'
+  | 'UNCOMPLETE'
+  | 'TOGGLE_IMPORTANT'
+  | 'TOGGLE_MY_DAY'
+  | 'ASSIGN'
+  | 'UNASSIGN'
+  | 'CHANGE_PRIORITY'
+  | 'CHANGE_STATUS'
+  | 'CHANGE_DUE_DATE'
+  | 'DUPLICATE'
+  | 'ARCHIVE'
+  | 'RESTORE'
+  | 'BULK_UPDATE'
+  | 'BULK_DELETE'
+  | 'BULK_COMPLETE'
+  | 'BULK_ASSIGN'
+  | 'ADD_STEP'
+  | 'UPDATE_STEP'
+  | 'DELETE_STEP'
+  | 'TOGGLE_STEP'
+  | 'ADD_COMMENT'
+  | 'UPDATE_COMMENT'
+  | 'DELETE_COMMENT';
+
+export interface TaskActionPayload {
+  action: TaskActionType;
+  taskId?: string;
+  taskIds?: string[];
+  payload?: Record<string, any>;
+}
+
+export interface TaskActionResult {
+  success: boolean;
+  action: TaskActionType;
+  data?: any;
+  affected?: number;
+  message?: string;
+}
+
 export interface TaskAssignee {
   id: string;
   firstName: string;

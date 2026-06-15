@@ -4,12 +4,16 @@ import React, { useState, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { cn } from '@/lib/utils';
 import { RootState, AppDispatch } from '@/store';
-import { createTask, deleteTask, setSelectedTask } from '@/store/slices/taskSlice';
+import { executeTaskAction, setSelectedTask } from '@/store/slices/taskSlice';
 import { Task, TaskCategory, PRIORITY_CONFIG } from '@/types/task.types';
 import { TaskCard } from './TaskCard';
 import { TaskListSkeleton } from './TaskListSkeleton';
 import { FilterChips, FilterState } from './FilterChips';
 import { VoiceInput } from './VoiceInput';
+import { GroupedTaskList } from './GroupedTaskList';
+import { GroupNavigation } from './GroupNavigation';
+import { PagedTaskList } from './PagedTaskList';
+import { groupTasksByDate, groupTasksByStatus, groupMeetingsByDate, groupTasksByPriority, groupTasksByTimeOfDay, groupTasksByAssignment } from '@/lib/taskGrouping';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -67,7 +71,8 @@ export const TaskPage: React.FC<TaskPageProps> = ({
   
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showCompleted, setShowCompleted] = useState(false);
+  const [showCompleted, setShowCompleted] = useState(true);
+  const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'dueDate' | 'priority' | 'createdAt' | 'title'>('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [localFilters, setLocalFilters] = useState<FilterState>({
@@ -211,6 +216,72 @@ export const TaskPage: React.FC<TaskPageProps> = ({
     }).length;
   }, [tasks, filter]);
 
+  // Calculate group counts for navigation
+  const groupCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    
+    switch (filter) {
+      // My Day: Time of day groups
+      case 'MY_DAY': {
+        const groups = groupTasksByTimeOfDay(filteredTasks);
+        counts.morning = groups.morning.length;
+        counts.afternoon = groups.afternoon.length;
+        counts.evening = groups.evening.length;
+        counts.completed = groups.completed.length;
+        break;
+      }
+      // Important: Priority groups
+      case 'IMPORTANT': {
+        const groups = groupTasksByPriority(filteredTasks);
+        counts.urgent = groups.urgent.length;
+        counts.high = groups.high.length;
+        counts.medium = groups.medium.length;
+        counts.low = groups.low.length;
+        break;
+      }
+      // Planned: Date groups
+      case 'PLANNED': {
+        const groups = groupTasksByDate(filteredTasks);
+        counts.overdue = groups.overdue.length;
+        counts.today = groups.today.length;
+        counts.tomorrow = groups.tomorrow.length;
+        counts.thisWeek = groups.thisWeek.length;
+        counts.later = groups.later.length;
+        break;
+      }
+      // Assigned to Me: Assignment status groups
+      case 'ASSIGNED_TO_ME': {
+        const groups = groupTasksByAssignment(filteredTasks);
+        counts.new = groups.new.length;
+        counts.inProgress = groups.inProgress.length;
+        counts.overdue = groups.overdue.length;
+        counts.completed = groups.completed.length;
+        break;
+      }
+      // Tasks: Status workflow groups
+      case 'TASKS': {
+        const groups = groupTasksByStatus(filteredTasks);
+        counts.todo = groups.todo.length;
+        counts.inProgress = groups.inProgress.length;
+        counts.review = groups.review.length;
+        counts.completed = groups.completed.length;
+        break;
+      }
+      // Meetings: Time-based groups
+      case 'MEETINGS': {
+        const groups = groupMeetingsByDate(filteredTasks);
+        counts.today = groups.today.length;
+        counts.tomorrow = groups.tomorrow.length;
+        counts.thisWeek = groups.thisWeek.length;
+        counts.upcoming = groups.upcoming.length;
+        counts.past = groups.past.length;
+        break;
+      }
+    }
+    
+    return counts;
+  }, [filteredTasks, filter]);
+
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTaskTitle.trim()) return;
@@ -237,12 +308,18 @@ export const TaskPage: React.FC<TaskPageProps> = ({
         break;
     }
 
-    await dispatch(createTask(payload));
+    await dispatch(executeTaskAction({
+      action: 'CREATE',
+      payload,
+    }));
     setNewTaskTitle('');
   };
 
   const handleDeleteTask = (taskId: string) => {
-    dispatch(deleteTask(taskId));
+    dispatch(executeTaskAction({
+      action: 'DELETE',
+      taskId,
+    }));
   };
 
   const toggleSort = (field: typeof sortBy) => {
@@ -299,24 +376,13 @@ export const TaskPage: React.FC<TaskPageProps> = ({
 
       {/* Task List Area */}
       <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-gray-900">
-        {/* Search and Filters */}
-        <div className="flex-shrink-0 px-4 py-3 space-y-3 border-b border-gray-200 dark:border-gray-700">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              placeholder="Search tasks..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-9 text-sm"
-            />
-          </div>
-
-          {/* Filter Chips */}
-          <FilterChips
-            filters={localFilters}
-            onFiltersChange={setLocalFilters}
-          />
-        </div>
+        {/* Group Navigation */}
+        <GroupNavigation
+          filter={filter}
+          activeGroup={activeGroup}
+          onGroupSelect={setActiveGroup}
+          groupCounts={groupCounts}
+        />
 
         {/* Task List */}
         <div className="flex-1 overflow-y-auto p-4">
@@ -326,25 +392,18 @@ export const TaskPage: React.FC<TaskPageProps> = ({
                 <Inbox className="h-8 w-8 text-gray-400" />
               </div>
               <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                {searchQuery ? 'No tasks found' : `No tasks in ${title.toLowerCase()}`}
+                No tasks found
               </h3>
               <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm">
-                {searchQuery 
-                  ? 'Try adjusting your search terms'
-                  : 'Tasks you add will appear here. Start by adding a new task below.'
-                }
+                Tasks you add will appear here. Start by adding a new task below.
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {filteredTasks.map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  onDelete={handleDeleteTask}
-                />
-              ))}
-            </div>
+            <PagedTaskList 
+              tasks={filteredTasks} 
+              filter={filter} 
+              activeGroup={activeGroup}
+            />
           )}
         </div>
 

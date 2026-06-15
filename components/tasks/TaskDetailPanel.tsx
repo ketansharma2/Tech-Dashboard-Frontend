@@ -4,13 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { cn } from '@/lib/utils';
 import { RootState, AppDispatch } from '@/store';
-import {
-  updateTask,
-  deleteTask,
-  toggleTaskComplete,
-  toggleTaskImportant,
-  toggleTaskMyDay,
-} from '@/store/slices/taskSlice';
+import { executeTaskAction } from '@/store/slices/taskSlice';
 import { Task, PRIORITY_CONFIG, STATUS_CONFIG } from '@/types/task.types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -90,42 +84,76 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
 
   const handleTitleBlur = () => {
     if (title !== task.title && title.trim()) {
-      dispatch(updateTask({ id: task.id, title: title.trim() }));
+      dispatch(executeTaskAction({
+        action: 'UPDATE',
+        taskId: task.id,
+        payload: { title: title.trim() },
+      }));
     }
   };
 
   const handleDescriptionBlur = () => {
     if (description !== (task.description || '')) {
-      dispatch(updateTask({ id: task.id, description }));
+      dispatch(executeTaskAction({
+        action: 'UPDATE',
+        taskId: task.id,
+        payload: { description },
+      }));
     }
   };
 
   const handleToggleComplete = () => {
-    dispatch(toggleTaskComplete({ taskId: task.id, isCompleted: !task.isCompleted }));
+    dispatch(executeTaskAction({
+      action: task.isCompleted ? 'UNCOMPLETE' : 'COMPLETE',
+      taskId: task.id,
+    }));
   };
 
   const handleToggleImportant = () => {
-    dispatch(toggleTaskImportant({ taskId: task.id, isImportant: !task.isImportant }));
+    dispatch(executeTaskAction({
+      action: 'TOGGLE_IMPORTANT',
+      taskId: task.id,
+      payload: { isImportant: !task.isImportant },
+    }));
   };
 
   const handleToggleMyDay = () => {
-    dispatch(toggleTaskMyDay({ taskId: task.id, isMyDay: !task.isMyDay }));
+    dispatch(executeTaskAction({
+      action: 'TOGGLE_MY_DAY',
+      taskId: task.id,
+      payload: { isMyDay: !task.isMyDay },
+    }));
   };
 
   const handlePriorityChange = (priority: string) => {
-    dispatch(updateTask({ id: task.id, priority: priority as Task['priority'] }));
+    dispatch(executeTaskAction({
+      action: 'CHANGE_PRIORITY',
+      taskId: task.id,
+      payload: { priority },
+    }));
   };
 
   const handleStatusChange = (status: string) => {
-    dispatch(updateTask({ id: task.id, status: status as Task['status'] }));
+    dispatch(executeTaskAction({
+      action: 'CHANGE_STATUS',
+      taskId: task.id,
+      payload: { status },
+    }));
   };
 
   const handleDateSelect = (date: Date | undefined) => {
-    dispatch(updateTask({ id: task.id, dueDate: date?.toISOString() || null }));
+    dispatch(executeTaskAction({
+      action: 'CHANGE_DUE_DATE',
+      taskId: task.id,
+      payload: { dueDate: date?.toISOString() || null },
+    }));
   };
 
   const handleDelete = () => {
-    dispatch(deleteTask(task.id));
+    dispatch(executeTaskAction({
+      action: 'DELETE',
+      taskId: task.id,
+    }));
     onClose();
   };
 

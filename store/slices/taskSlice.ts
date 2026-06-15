@@ -4,8 +4,9 @@ import {
   TasksState,
   TaskFilters,
   TaskCategory,
-  CreateTaskPayload,
-  UpdateTaskPayload,
+  TaskActionPayload,
+  TaskActionResult,
+  TaskActionType,
 } from '@/types/task.types';
 import { taskService } from '@/services/task.service';
 
@@ -21,12 +22,11 @@ const initialState: TasksState = {
   activeCategory: 'MY_DAY',
 };
 
-// Async thunks
-export const fetchTasks = createAsyncThunk(
-  'tasks/fetchTasks',
+export const queryTasks = createAsyncThunk(
+  'tasks/queryTasks',
   async (filters: TaskFilters | undefined, { rejectWithValue }) => {
     try {
-      const response = await taskService.getTasks(filters);
+      const response = await taskService.queryTasks(filters);
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || error.message || 'Failed to fetch tasks');
@@ -34,78 +34,21 @@ export const fetchTasks = createAsyncThunk(
   }
 );
 
-export const createTask = createAsyncThunk(
-  'tasks/createTask',
-  async (payload: CreateTaskPayload, { rejectWithValue }) => {
+export const executeTaskAction = createAsyncThunk(
+  'tasks/executeAction',
+  async (actionPayload: TaskActionPayload, { rejectWithValue }) => {
     try {
-      const task = await taskService.createTask(payload);
-      return task;
+      const result = await taskService.executeAction(actionPayload);
+      return result;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to create task');
+      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to execute action');
     }
   }
 );
 
-export const updateTask = createAsyncThunk(
-  'tasks/updateTask',
-  async (payload: UpdateTaskPayload, { rejectWithValue }) => {
-    try {
-      const { id, ...updates } = payload;
-      const task = await taskService.updateTask(id, updates);
-      return task;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to update task');
-    }
-  }
-);
-
-export const deleteTask = createAsyncThunk(
-  'tasks/deleteTask',
-  async (taskId: string, { rejectWithValue }) => {
-    try {
-      await taskService.deleteTask(taskId);
-      return taskId;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to delete task');
-    }
-  }
-);
-
-export const toggleTaskComplete = createAsyncThunk(
-  'tasks/toggleComplete',
-  async ({ taskId, isCompleted }: { taskId: string; isCompleted: boolean }, { rejectWithValue }) => {
-    try {
-      const task = await taskService.toggleComplete(taskId, isCompleted);
-      return task;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to toggle task');
-    }
-  }
-);
-
-export const toggleTaskImportant = createAsyncThunk(
-  'tasks/toggleImportant',
-  async ({ taskId, isImportant }: { taskId: string; isImportant: boolean }, { rejectWithValue }) => {
-    try {
-      const task = await taskService.toggleImportant(taskId, isImportant);
-      return task;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to toggle important');
-    }
-  }
-);
-
-export const toggleTaskMyDay = createAsyncThunk(
-  'tasks/toggleMyDay',
-  async ({ taskId, isMyDay }: { taskId: string; isMyDay: boolean }, { rejectWithValue }) => {
-    try {
-      const task = await taskService.toggleMyDay(taskId, isMyDay);
-      return task;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to toggle my day');
-    }
-  }
-);
+const BULK_ACTIONS: TaskActionType[] = ['BULK_UPDATE', 'BULK_DELETE', 'BULK_COMPLETE', 'BULK_ASSIGN'];
+const DELETE_ACTIONS: TaskActionType[] = ['DELETE', 'BULK_DELETE'];
+const CREATE_ACTIONS: TaskActionType[] = ['CREATE', 'DUPLICATE'];
 
 const taskSlice = createSlice({
   name: 'tasks',
@@ -126,99 +69,109 @@ const taskSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
+    optimisticUpdate: (state, action: PayloadAction<{ taskId: string; updates: Partial<Task> }>) => {
+      const { taskId, updates } = action.payload;
+      const index = state.tasks.findIndex(t => t.id === taskId);
+      if (index !== -1) {
+        state.tasks[index] = { ...state.tasks[index], ...updates };
+      }
+      if (state.selectedTask?.id === taskId) {
+        state.selectedTask = { ...state.selectedTask, ...updates };
+      }
+    },
+    optimisticDelete: (state, action: PayloadAction<string>) => {
+      state.tasks = state.tasks.filter(t => t.id !== action.payload);
+      if (state.selectedTask?.id === action.payload) {
+        state.selectedTask = null;
+      }
+    },
+    optimisticAdd: (state, action: PayloadAction<Task>) => {
+      state.tasks.unshift(action.payload);
+    },
   },
   extraReducers: (builder) => {
     builder
-      // Fetch tasks
-      .addCase(fetchTasks.pending, (state) => {
+      .addCase(queryTasks.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(fetchTasks.fulfilled, (state, action) => {
+      .addCase(queryTasks.fulfilled, (state, action) => {
         state.isLoading = false;
         state.tasks = action.payload;
       })
-      .addCase(fetchTasks.rejected, (state, action) => {
+      .addCase(queryTasks.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       })
-      // Create task
-      .addCase(createTask.pending, (state) => {
-        state.isCreating = true;
+      .addCase(executeTaskAction.pending, (state, action) => {
+        const actionType = action.meta.arg.action;
+        if (CREATE_ACTIONS.includes(actionType)) {
+          state.isCreating = true;
+        } else if (DELETE_ACTIONS.includes(actionType)) {
+          state.isDeleting = true;
+        } else {
+          state.isUpdating = true;
+        }
         state.error = null;
       })
-      .addCase(createTask.fulfilled, (state, action) => {
+      .addCase(executeTaskAction.fulfilled, (state, action) => {
+        const result = action.payload;
+        const actionType = result.action;
+        
         state.isCreating = false;
-        state.tasks.unshift(action.payload);
+        state.isUpdating = false;
+        state.isDeleting = false;
+
+        if (CREATE_ACTIONS.includes(actionType)) {
+          if (result.data && !Array.isArray(result.data)) {
+            const existingIndex = state.tasks.findIndex(t => t.id === result.data.id);
+            if (existingIndex === -1) {
+              state.tasks.unshift(result.data);
+            }
+          }
+        } else if (actionType === 'DELETE') {
+          if (result.data?.id) {
+            state.tasks = state.tasks.filter(t => t.id !== result.data.id);
+            if (state.selectedTask?.id === result.data.id) {
+              state.selectedTask = null;
+            }
+          }
+        } else if (actionType === 'BULK_DELETE') {
+          if (result.data?.deletedIds) {
+            const deletedIds = result.data.deletedIds as string[];
+            state.tasks = state.tasks.filter(t => !deletedIds.includes(t.id));
+            if (state.selectedTask && deletedIds.includes(state.selectedTask.id)) {
+              state.selectedTask = null;
+            }
+          }
+        } else if (BULK_ACTIONS.includes(actionType) && Array.isArray(result.data)) {
+          result.data.forEach((updatedTask: Task) => {
+            const index = state.tasks.findIndex(t => t.id === updatedTask.id);
+            if (index !== -1) {
+              state.tasks[index] = updatedTask;
+            }
+          });
+          if (state.selectedTask) {
+            const updatedSelected = result.data.find((t: Task) => t.id === state.selectedTask?.id);
+            if (updatedSelected) {
+              state.selectedTask = updatedSelected;
+            }
+          }
+        } else if (result.data && !Array.isArray(result.data)) {
+          const index = state.tasks.findIndex(t => t.id === result.data.id);
+          if (index !== -1) {
+            state.tasks[index] = result.data;
+          }
+          if (state.selectedTask?.id === result.data.id) {
+            state.selectedTask = result.data;
+          }
+        }
       })
-      .addCase(createTask.rejected, (state, action) => {
+      .addCase(executeTaskAction.rejected, (state, action) => {
         state.isCreating = false;
-        state.error = action.payload as string;
-      })
-      // Update task
-      .addCase(updateTask.pending, (state) => {
-        state.isUpdating = true;
-        state.error = null;
-      })
-      .addCase(updateTask.fulfilled, (state, action) => {
         state.isUpdating = false;
-        const index = state.tasks.findIndex(t => t.id === action.payload.id);
-        if (index !== -1) {
-          state.tasks[index] = action.payload;
-        }
-        if (state.selectedTask?.id === action.payload.id) {
-          state.selectedTask = action.payload;
-        }
-      })
-      .addCase(updateTask.rejected, (state, action) => {
-        state.isUpdating = false;
-        state.error = action.payload as string;
-      })
-      // Delete task
-      .addCase(deleteTask.pending, (state) => {
-        state.isDeleting = true;
-        state.error = null;
-      })
-      .addCase(deleteTask.fulfilled, (state, action) => {
-        state.isDeleting = false;
-        state.tasks = state.tasks.filter(t => t.id !== action.payload);
-        if (state.selectedTask?.id === action.payload) {
-          state.selectedTask = null;
-        }
-      })
-      .addCase(deleteTask.rejected, (state, action) => {
         state.isDeleting = false;
         state.error = action.payload as string;
-      })
-      // Toggle complete
-      .addCase(toggleTaskComplete.fulfilled, (state, action) => {
-        const index = state.tasks.findIndex(t => t.id === action.payload.id);
-        if (index !== -1) {
-          state.tasks[index] = action.payload;
-        }
-        if (state.selectedTask?.id === action.payload.id) {
-          state.selectedTask = action.payload;
-        }
-      })
-      // Toggle important
-      .addCase(toggleTaskImportant.fulfilled, (state, action) => {
-        const index = state.tasks.findIndex(t => t.id === action.payload.id);
-        if (index !== -1) {
-          state.tasks[index] = action.payload;
-        }
-        if (state.selectedTask?.id === action.payload.id) {
-          state.selectedTask = action.payload;
-        }
-      })
-      // Toggle my day
-      .addCase(toggleTaskMyDay.fulfilled, (state, action) => {
-        const index = state.tasks.findIndex(t => t.id === action.payload.id);
-        if (index !== -1) {
-          state.tasks[index] = action.payload;
-        }
-        if (state.selectedTask?.id === action.payload.id) {
-          state.selectedTask = action.payload;
-        }
       });
   },
 });
@@ -229,6 +182,11 @@ export const {
   setFilters,
   clearFilters,
   clearError,
+  optimisticUpdate,
+  optimisticDelete,
+  optimisticAdd,
 } = taskSlice.actions;
+
+export const fetchTasks = queryTasks;
 
 export default taskSlice.reducer;
