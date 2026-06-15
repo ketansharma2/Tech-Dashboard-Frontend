@@ -295,27 +295,6 @@ export const TaskList: React.FC<TaskListProps> = ({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-
-        {/* Add Task */}
-        {showAddTask && (
-          <form onSubmit={handleAddTask} className="mt-4">
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Plus className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  placeholder="Add a task..."
-                  value={newTaskTitle}
-                  onChange={(e) => setNewTaskTitle(e.target.value)}
-                  className="pl-10"
-                  disabled={isCreating}
-                />
-              </div>
-              <Button type="submit" disabled={!newTaskTitle.trim() || isCreating}>
-                {isCreating ? 'Adding...' : 'Add'}
-              </Button>
-            </div>
-          </form>
-        )}
       </div>
 
       {/* Task List */}
@@ -337,6 +316,27 @@ export const TaskList: React.FC<TaskListProps> = ({
           </div>
         )}
       </div>
+
+      {/* Add Task - Bottom */}
+      {showAddTask && (
+        <div className="px-6 pb-6">
+          <form onSubmit={handleAddTask} className="flex gap-2">
+            <div className="relative flex-1">
+              <Plus className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Add a task..."
+                value={newTaskTitle}
+                onChange={(e) => setNewTaskTitle(e.target.value)}
+                className="pl-10"
+                disabled={isCreating}
+              />
+            </div>
+            <Button type="submit" disabled={!newTaskTitle.trim() || isCreating}>
+              {isCreating ? 'Adding...' : 'Add'}
+            </Button>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

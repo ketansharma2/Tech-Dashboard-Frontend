@@ -116,7 +116,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
         <div className="flex flex-wrap items-center gap-2 mt-1.5">
           {/* Meeting badge */}
           {task.isMeeting && (
-            <Badge variant="secondary" className="gap-1 text-purple-600 bg-purple-100 dark:bg-purple-900/30">
+            <Badge variant="secondary" className="gap-1 text-purple-600 bg-purple-100 dark:bg-purple-900/30 pointer-events-none">
               <Video className="h-3 w-3" />
               Meeting
             </Badge>
@@ -124,7 +124,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
 
           {/* Priority */}
           {task.priority !== 'MEDIUM' && (
-            <Badge variant="secondary" className={cn('gap-1', priorityConfig.bgColor, priorityConfig.color)}>
+            <Badge variant="secondary" className={cn('gap-1', priorityConfig.bgColor, priorityConfig.color, 'pointer-events-none')}>
               <Flag className="h-3 w-3" />
               {priorityConfig.label}
             </Badge>
@@ -132,7 +132,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
 
           {/* Due date */}
           {task.dueDate && (
-            <span className={cn('flex items-center gap-1 text-xs', getDueDateColor(task.dueDate))}>
+            <span className={cn('flex items-center gap-1 text-xs', getDueDateColor(task.dueDate), 'pointer-events-none')}>
               <Calendar className="h-3 w-3" />
               {formatDueDate(task.dueDate)}
               {task.dueTime && (
@@ -146,7 +146,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
 
           {/* My Day indicator */}
           {task.isMyDay && !task.isCompleted && (
-            <span className="flex items-center gap-1 text-xs text-yellow-600">
+            <span className="flex items-center gap-1 text-xs text-yellow-600 pointer-events-none">
               <Sun className="h-3 w-3" />
               My Day
             </span>
@@ -154,7 +154,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
 
           {/* Assignee */}
           {task.assignee && (
-            <span className="flex items-center gap-1 text-xs text-gray-500">
+            <span className="flex items-center gap-1 text-xs text-gray-500 pointer-events-none">
               <div className="h-4 w-4 rounded-full bg-blue-500 flex items-center justify-center text-white text-[10px] font-medium">
                 {task.assignee.firstName[0]}
               </div>
@@ -164,7 +164,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
 
           {/* Tags */}
           {task.tags && task.tags.length > 0 && (
-            <div className="flex gap-1">
+            <div className="flex gap-1 pointer-events-none">
               {task.tags.slice(0, 2).map((tag) => (
                 <Badge key={tag} variant="outline" className="text-xs py-0">
                   {tag}

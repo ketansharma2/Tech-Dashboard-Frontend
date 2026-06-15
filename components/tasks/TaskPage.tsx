@@ -249,25 +249,6 @@ export const TaskPage: React.FC<TaskPageProps> = ({
 
       {/* Task List Area */}
       <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-gray-900">
-        {/* Add Task Input */}
-        <form onSubmit={handleAddTask} className="flex-shrink-0 p-4 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <div className="h-5 w-5 rounded-full border-2 border-gray-300 dark:border-gray-600 flex-shrink-0" />
-            <Input
-              placeholder="Add a task"
-              value={newTaskTitle}
-              onChange={(e) => setNewTaskTitle(e.target.value)}
-              className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0 px-0 text-sm"
-              disabled={isCreating}
-            />
-            {newTaskTitle.trim() && (
-              <Button type="submit" size="sm" disabled={isCreating}>
-                Add
-              </Button>
-            )}
-          </div>
-        </form>
-
         {/* Filters */}
         <div className="flex-shrink-0 px-4 py-2 flex items-center gap-2 border-b border-gray-200 dark:border-gray-700">
           <div className="relative flex-1 max-w-xs">
@@ -336,7 +317,7 @@ export const TaskPage: React.FC<TaskPageProps> = ({
               <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm">
                 {searchQuery 
                   ? 'Try adjusting your search terms'
-                  : 'Tasks you add will appear here. Start by adding a new task above.'
+                  : 'Tasks you add will appear here. Start by adding a new task below.'
                 }
               </p>
             </div>
@@ -352,6 +333,25 @@ export const TaskPage: React.FC<TaskPageProps> = ({
             </div>
           )}
         </div>
+
+        {/* Add Task Input - Bottom */}
+        <form onSubmit={handleAddTask} className="flex-shrink-0 p-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <div className="h-5 w-5 rounded-full border-2 border-gray-300 dark:border-gray-600 flex-shrink-0" />
+            <Input
+              placeholder="Add a task"
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0 px-0 text-sm"
+              disabled={isCreating}
+            />
+            {newTaskTitle.trim() && (
+              <Button type="submit" size="sm" disabled={isCreating}>
+                Add
+              </Button>
+            )}
+          </div>
+        </form>
       </div>
     </div>
   );
