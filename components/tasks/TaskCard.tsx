@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { cn } from '@/lib/utils';
-import { AppDispatch } from '@/store';
+import { AppDispatch, RootState } from '@/store';
 import {
   setSelectedTask,
   toggleTaskComplete,
@@ -43,9 +43,17 @@ interface TaskCardProps {
 
 export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
   const dispatch = useDispatch<AppDispatch>();
+  const { selectedTask } = useSelector((state: RootState) => state.tasks);
+  const isSelected = selectedTask?.id === task.id;
 
   const handleClick = () => {
-    dispatch(setSelectedTask(task));
+    // If the same task is already selected, deselect it
+    if (isSelected) {
+      dispatch(setSelectedTask(null));
+    } else {
+      // Otherwise, select the new task
+      dispatch(setSelectedTask(task));
+    }
   };
 
   const handleToggleComplete = (e: React.MouseEvent) => {
@@ -84,7 +92,10 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete }) => {
     <div
       onClick={handleClick}
       className={cn(
-        'group flex items-start gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm transition-all duration-200 cursor-pointer',
+        'group flex items-start gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg border transition-all duration-200 cursor-pointer',
+        isSelected 
+          ? 'border-blue-500 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md' 
+          : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm',
         task.isCompleted && 'opacity-60'
       )}
     >

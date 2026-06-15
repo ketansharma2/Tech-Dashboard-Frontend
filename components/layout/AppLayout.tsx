@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { RootState, AppDispatch } from '@/store';
-import { fetchTasks } from '@/store/slices/taskSlice';
+import { fetchTasks, setSelectedTask } from '@/store/slices/taskSlice';
 import { Sidebar, MobileSidebar } from '@/components/layout/Sidebar';
 import { TaskDetailPanel } from '@/components/tasks/TaskDetailPanel';
 import { Button } from '@/components/ui/button';
@@ -43,6 +43,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   useEffect(() => {
     if (selectedTask) {
       setShowDetailPanel(true);
+    } else {
+      setShowDetailPanel(false);
     }
   }, [selectedTask]);
 
@@ -60,6 +62,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   const handleCloseDetail = () => {
     setShowDetailPanel(false);
+    dispatch(setSelectedTask(null));
   };
 
   // Show loading while checking auth
@@ -90,7 +93,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       <MobileSidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className={cn(
+        'flex flex-col min-w-0 overflow-hidden transition-all duration-300',
+        showDetailPanel ? 'flex-1 md:mr-96' : 'flex-1'
+      )}>
         {/* Mobile Header */}
         <div className="lg:hidden flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
           <Button
