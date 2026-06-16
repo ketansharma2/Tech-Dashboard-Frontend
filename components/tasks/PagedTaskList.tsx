@@ -125,7 +125,7 @@ export function PagedTaskList({ tasks, filter, activeGroup }: PagedTaskListProps
   if (filteredTasks.length === 0 && completedTasks.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           No tasks in this group
         </p>
       </div>
@@ -150,7 +150,7 @@ export function PagedTaskList({ tasks, filter, activeGroup }: PagedTaskListProps
             title="Completed"
             tasks={completedTasks}
             icon={<CheckCircle2 className="h-4 w-4" />}
-            headerColor="text-green-600 dark:text-green-400"
+            headerColor="text-emerald-600 dark:text-emerald-400"
             defaultCollapsed={true}
             emptyMessage="No completed tasks"
           />

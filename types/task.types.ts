@@ -198,25 +198,30 @@ export interface TaskNavItem {
   color?: string;
 }
 
+// Enterprise Color System:
+// - Slate gray for neutral/default states
+// - Blue for active/selected states  
+// - Emerald green for completed/success
+// - Red for destructive/urgent only
 export const TASK_NAV_ITEMS: TaskNavItem[] = [
-  { id: 'MY_DAY', label: 'My Day', icon: 'Sun', color: 'text-yellow-500' },
-  { id: 'IMPORTANT', label: 'Important', icon: 'Star', color: 'text-red-500' },
-  { id: 'PLANNED', label: 'Planned', icon: 'Calendar', color: 'text-green-500' },
-  { id: 'ASSIGNED_TO_ME', label: 'Assigned to me', icon: 'UserCheck', color: 'text-blue-500' },
-  { id: 'MEETINGS', label: 'Meetings', icon: 'Video', color: 'text-purple-500' },
-  { id: 'TASKS', label: 'Tasks', icon: 'CheckSquare', color: 'text-gray-500' },
+  { id: 'MY_DAY', label: 'My Day', icon: 'Sun', color: 'text-slate-600' },
+  { id: 'IMPORTANT', label: 'Important', icon: 'Star', color: 'text-slate-600' },
+  { id: 'PLANNED', label: 'Planned', icon: 'Calendar', color: 'text-slate-600' },
+  { id: 'ASSIGNED_TO_ME', label: 'Assigned to me', icon: 'UserCheck', color: 'text-slate-600' },
+  { id: 'MEETINGS', label: 'Meetings', icon: 'Video', color: 'text-slate-600' },
+  { id: 'TASKS', label: 'Tasks', icon: 'CheckSquare', color: 'text-slate-600' },
 ];
 
 export const PRIORITY_CONFIG: Record<TaskPriority, { label: string; color: string; bgColor: string }> = {
-  LOW: { label: 'Low', color: 'text-gray-500', bgColor: 'bg-gray-100 dark:bg-gray-800' },
-  MEDIUM: { label: 'Medium', color: 'text-blue-500', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
-  HIGH: { label: 'High', color: 'text-orange-500', bgColor: 'bg-orange-100 dark:bg-orange-900/30' },
-  URGENT: { label: 'Urgent', color: 'text-red-500', bgColor: 'bg-red-100 dark:bg-red-900/30' },
+  LOW: { label: 'Low', color: 'text-slate-500', bgColor: 'bg-slate-100 dark:bg-slate-800' },
+  MEDIUM: { label: 'Medium', color: 'text-slate-600', bgColor: 'bg-slate-100 dark:bg-slate-800' },
+  HIGH: { label: 'High', color: 'text-slate-700', bgColor: 'bg-slate-200 dark:bg-slate-700' },
+  URGENT: { label: 'Urgent', color: 'text-red-600', bgColor: 'bg-red-50 dark:bg-red-900/20' },
 };
 
 export const STATUS_CONFIG: Record<TaskStatus, { label: string; color: string; bgColor: string }> = {
-  TODO: { label: 'To Do', color: 'text-gray-500', bgColor: 'bg-gray-100 dark:bg-gray-800' },
-  IN_PROGRESS: { label: 'In Progress', color: 'text-blue-500', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
-  COMPLETED: { label: 'Completed', color: 'text-green-500', bgColor: 'bg-green-100 dark:bg-green-900/30' },
-  CANCELLED: { label: 'Cancelled', color: 'text-red-500', bgColor: 'bg-red-100 dark:bg-red-900/30' },
+  TODO: { label: 'To Do', color: 'text-slate-600', bgColor: 'bg-slate-100 dark:bg-slate-800' },
+  IN_PROGRESS: { label: 'In Progress', color: 'text-blue-600', bgColor: 'bg-blue-50 dark:bg-blue-900/20' },
+  COMPLETED: { label: 'Completed', color: 'text-emerald-600', bgColor: 'bg-emerald-50 dark:bg-emerald-900/20' },
+  CANCELLED: { label: 'Cancelled', color: 'text-red-600', bgColor: 'bg-red-50 dark:bg-red-900/20' },
 };

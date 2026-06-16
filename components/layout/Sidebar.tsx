@@ -48,13 +48,14 @@ interface NavItem {
   color?: string;
 }
 
+// Enterprise Color System: All icons use slate gray, blue only for active state
 const productivityItems: NavItem[] = [
-  { id: 'my-day', label: 'My Day', href: '/my-day', icon: Sun, color: 'text-yellow-500' },
-  { id: 'important', label: 'Important', href: '/important', icon: Star, color: 'text-red-500' },
-  { id: 'planned', label: 'Planned', href: '/planned', icon: Calendar, color: 'text-green-500' },
-  { id: 'assigned', label: 'Assigned to me', href: '/assigned', icon: UserCheck, color: 'text-blue-500' },
-  { id: 'meetings', label: 'Meetings', href: '/meetings', icon: Video, color: 'text-purple-500' },
-  { id: 'tasks', label: 'Tasks', href: '/tasks', icon: CheckSquare, color: 'text-gray-500' },
+  { id: 'my-day', label: 'My Day', href: '/my-day', icon: Sun, color: 'text-slate-500' },
+  { id: 'important', label: 'Important', href: '/important', icon: Star, color: 'text-slate-500' },
+  { id: 'planned', label: 'Planned', href: '/planned', icon: Calendar, color: 'text-slate-500' },
+  { id: 'assigned', label: 'Assigned to me', href: '/assigned', icon: UserCheck, color: 'text-slate-500' },
+  { id: 'meetings', label: 'Meetings', href: '/meetings', icon: Video, color: 'text-slate-500' },
+  { id: 'tasks', label: 'Tasks', href: '/tasks', icon: CheckSquare, color: 'text-slate-500' },
 ];
 
 const managementItems: NavItem[] = [];
@@ -116,15 +117,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         onClick={onItemClick}
         className={cn(
           'flex items-center justify-between px-3 py-2 rounded-md transition-all duration-200 group',
-          'hover:bg-gray-100 dark:hover:bg-gray-800',
-          active && 'bg-blue-50 dark:bg-blue-900/20'
+          'hover:bg-slate-100 dark:hover:bg-slate-800',
+          active && 'bg-blue-50 dark:bg-blue-900/20 border-l-2 border-blue-600'
         )}
       >
         <div className="flex items-center gap-3">
           <Icon
             className={cn(
               'h-5 w-5 flex-shrink-0',
-              active ? 'text-blue-600 dark:text-blue-400' : item.color || 'text-gray-500'
+              active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'
             )}
           />
           {!isCollapsed && (
@@ -133,7 +134,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 'text-sm font-medium truncate',
                 active
                   ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-gray-700 dark:text-gray-300'
+                  : 'text-slate-700 dark:text-slate-300'
               )}
             >
               {item.label}
@@ -144,7 +145,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Badge
             variant="secondary"
             className={cn(
-              'text-xs min-w-[20px] h-5 justify-center',
+              'text-xs min-w-[20px] h-5 justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400',
               active && 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'
             )}
           >
@@ -158,33 +159,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col h-full bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700',
+        'flex flex-col h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800',
         isCollapsed ? 'w-16' : 'w-64',
         'transition-all duration-300',
         className
       )}
     >
       {/* User Profile Header */}
-      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+      <div className="p-3 border-b border-slate-200 dark:border-slate-800">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+            <button className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
               <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-blue-500 text-white text-sm">
+                <AvatarFallback className="bg-slate-600 text-white text-sm">
                   {user?.firstName?.[0]}{user?.lastName?.[0]}
                 </AvatarFallback>
               </Avatar>
               {!isCollapsed && (
                 <>
                   <div className="flex-1 text-left min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
                       {user?.firstName} {user?.lastName}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                       {user?.email}
                     </p>
                   </div>
-                  <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                  <ChevronDown className="h-4 w-4 text-slate-400 flex-shrink-0" />
                 </>
               )}
             </button>
@@ -209,12 +210,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {!isCollapsed && (
         <div className="p-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
               placeholder="Search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-9 bg-gray-50 dark:bg-gray-800 border-0"
+              className="pl-9 h-9 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
             />
           </div>
         </div>
@@ -227,14 +228,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           href="/dashboard"
           className={cn(
             'flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-200 mb-1',
-            'hover:bg-gray-100 dark:hover:bg-gray-800',
-            pathname === '/dashboard' && 'bg-blue-50 dark:bg-blue-900/20'
+            'hover:bg-slate-100 dark:hover:bg-slate-800',
+            pathname === '/dashboard' && 'bg-blue-50 dark:bg-blue-900/20 border-l-2 border-blue-600'
           )}
         >
           <LayoutDashboard
             className={cn(
               'h-5 w-5 flex-shrink-0',
-              pathname === '/dashboard' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500'
+              pathname === '/dashboard' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'
             )}
           />
           {!isCollapsed && (
@@ -243,7 +244,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 'text-sm font-medium',
                 pathname === '/dashboard'
                   ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-gray-700 dark:text-gray-300'
+                  : 'text-slate-700 dark:text-slate-300'
               )}
             >
               Dashboard
@@ -255,7 +256,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Personal Productivity Section */}
         {!isCollapsed && (
-          <p className="px-3 py-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+          <p className="px-3 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">
             Personal
           </p>
         )}

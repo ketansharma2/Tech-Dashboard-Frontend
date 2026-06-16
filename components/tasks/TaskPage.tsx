@@ -336,46 +336,31 @@ export const TaskPage: React.FC<TaskPageProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Header with background */}
-      <div
-        className={cn(
-          'flex-shrink-0 p-6 pb-4 text-white relative overflow-hidden',
-          backgroundColor
-        )}
-        style={backgroundImage ? {
-          backgroundImage: `url(${backgroundImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        } : undefined}
-      >
-        {backgroundImage && (
-          <div className="absolute inset-0 bg-black/20" />
-        )}
-        <div className="relative z-10">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className={cn('p-2 rounded-lg bg-white/20', iconColor)}>
-                {icon}
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold">{title}</h1>
-                {subtitle && (
-                  <p className="text-sm text-white/80">{subtitle}</p>
-                )}
-              </div>
+    <div className="flex flex-col h-full bg-white dark:bg-slate-900">
+      {/* Header - Clean enterprise style */}
+      <div className="flex-shrink-0 px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+              {icon}
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" className="text-white hover:bg-white/20">
-                <MoreHorizontal className="h-5 w-5" />
-              </Button>
+            <div>
+              <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{title}</h1>
+              {subtitle && (
+                <p className="text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
+              )}
             </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" className="text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <MoreHorizontal className="h-5 w-5" />
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Task List Area */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-gray-900">
+      <div className="flex-1 flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-900">
         {/* Group Navigation */}
         <GroupNavigation
           filter={filter}
@@ -385,16 +370,16 @@ export const TaskPage: React.FC<TaskPageProps> = ({
         />
 
         {/* Task List */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-4 bg-white dark:bg-slate-900">
           {filteredTasks.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-12">
-              <div className="h-16 w-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
-                <Inbox className="h-8 w-8 text-gray-400" />
+              <div className="h-16 w-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
+                <Inbox className="h-8 w-8 text-slate-400" />
               </div>
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2">
                 No tasks found
               </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm">
+              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
                 Tasks you add will appear here. Start by adding a new task below.
               </p>
             </div>
@@ -408,9 +393,9 @@ export const TaskPage: React.FC<TaskPageProps> = ({
         </div>
 
         {/* Add Task Input - Bottom */}
-        <form onSubmit={handleAddTask} className="flex-shrink-0 p-4 border-t border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <div className="h-5 w-5 rounded-full border-2 border-gray-300 dark:border-gray-600 flex-shrink-0" />
+        <form onSubmit={handleAddTask} className="flex-shrink-0 p-4 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700">
+            <div className="h-5 w-5 rounded-full border-2 border-slate-300 dark:border-slate-600 flex-shrink-0" />
             <Input
               placeholder="Add a task"
               value={newTaskTitle}

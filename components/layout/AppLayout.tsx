@@ -68,10 +68,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   // Show loading while checking auth
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-          <p className="text-sm text-gray-500">Loading...</p>
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <p className="text-sm text-slate-500">Loading...</p>
         </div>
       </div>
     );
@@ -83,7 +83,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900 overflow-hidden">
+    <div className="flex h-screen bg-slate-50 dark:bg-slate-900 overflow-hidden">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex flex-shrink-0">
         <Sidebar />
@@ -98,7 +98,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         showDetailPanel ? 'flex-1 md:mr-96' : 'flex-1'
       )}>
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div className="lg:hidden flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
           <Button
             variant="ghost"
             size="sm"
@@ -107,7 +107,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100 truncate">
             {getPageTitle(pathname)}
           </h1>
         </div>

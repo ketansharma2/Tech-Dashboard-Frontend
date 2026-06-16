@@ -142,10 +142,10 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
 
   const getDueDateColor = (dateStr: string) => {
     const date = parseISO(dateStr);
-    if (task.isCompleted) return 'text-gray-400';
-    if (isPast(date) && !isToday(date)) return 'text-red-500';
-    if (isToday(date)) return 'text-blue-500';
-    return 'text-gray-500';
+    if (task.isCompleted) return 'text-slate-400';
+    if (isPast(date) && !isToday(date)) return 'text-red-600';
+    if (isToday(date)) return 'text-blue-600';
+    return 'text-slate-500';
   };
 
   const priorityConfig = PRIORITY_CONFIG[task.priority];
@@ -222,7 +222,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
       <ContextMenuSeparator />
       <ContextMenuItem 
         onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleToggleCancel(e); }}
-        className={task.status === 'CANCELLED' ? 'text-blue-600 focus:text-blue-600' : 'text-orange-600 focus:text-orange-600'}
+        className={task.status === 'CANCELLED' ? 'text-blue-600 focus:text-blue-600' : 'text-slate-600 focus:text-slate-600'}
       >
         <Circle className="h-4 w-4 mr-2" />
         {task.status === 'CANCELLED' ? 'Uncancel Task' : 'Cancel Task'}
@@ -236,11 +236,11 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
         <div
           onClick={handleClick}
           className={cn(
-            'group flex items-start gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg border transition-all duration-200 cursor-pointer',
+            'group flex items-start gap-3 p-4 bg-white dark:bg-slate-800 rounded-lg border transition-all duration-200 cursor-pointer',
             isSelected 
-              ? 'border-blue-500 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md' 
-              : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm',
-            task.isCompleted && 'opacity-60'
+              ? 'border-blue-500 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-900/20 shadow-sm' 
+              : 'border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 hover:bg-slate-50 dark:hover:bg-slate-750',
+            task.isCompleted && 'opacity-70'
           )}
         >
       {/* Checkbox */}
@@ -249,9 +249,9 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
         className="flex-shrink-0 mt-0.5"
       >
         {task.isCompleted ? (
-          <CheckCircle2 className="h-5 w-5 text-green-500" />
+          <CheckCircle2 className="h-5 w-5 text-emerald-500" />
         ) : (
-          <Circle className="h-5 w-5 text-gray-400 hover:text-blue-500 transition-colors" />
+          <Circle className="h-5 w-5 text-slate-400 hover:text-blue-500 transition-colors" />
         )}
       </button>
 
@@ -260,8 +260,8 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
         {/* Title */}
         <h3
           className={cn(
-            'text-sm font-medium text-gray-900 dark:text-white truncate',
-            task.isCompleted && 'line-through text-gray-500'
+            'text-sm font-medium text-slate-900 dark:text-slate-100 truncate',
+            task.isCompleted && 'line-through text-slate-500'
           )}
         >
           {task.title}
@@ -271,7 +271,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
         <div className="flex flex-wrap items-center gap-2 mt-1.5">
           {/* Meeting badge */}
           {task.isMeeting && (
-            <Badge variant="secondary" className="gap-1 text-purple-600 bg-purple-100 dark:bg-purple-900/30 pointer-events-none">
+            <Badge variant="secondary" className="gap-1 text-slate-600 bg-slate-100 dark:bg-slate-700 dark:text-slate-300 pointer-events-none">
               <Video className="h-3 w-3" />
               Meeting
             </Badge>
@@ -301,7 +301,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
 
           {/* My Day indicator */}
           {task.isMyDay && !task.isCompleted && (
-            <span className="flex items-center gap-1 text-xs text-yellow-600 pointer-events-none">
+            <span className="flex items-center gap-1 text-xs text-blue-600 pointer-events-none">
               <Sun className="h-3 w-3" />
               My Day
             </span>
@@ -309,8 +309,8 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
 
           {/* Assignee */}
           {task.assignee && (
-            <span className="flex items-center gap-1 text-xs text-gray-500 pointer-events-none">
-              <div className="h-4 w-4 rounded-full bg-blue-500 flex items-center justify-center text-white text-[10px] font-medium">
+            <span className="flex items-center gap-1 text-xs text-slate-500 pointer-events-none">
+              <div className="h-4 w-4 rounded-full bg-slate-500 flex items-center justify-center text-white text-[10px] font-medium">
                 {task.assignee.firstName[0]}
               </div>
               {task.assignee.firstName}
@@ -344,7 +344,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
           onClick={handleToggleImportant}
           className={cn(
             'h-8 w-8 p-0',
-            task.isImportant ? 'text-red-500' : 'text-gray-400 hover:text-red-500'
+            task.isImportant ? 'text-blue-600' : 'text-slate-400 hover:text-blue-600'
           )}
         >
           <Star className={cn('h-4 w-4', task.isImportant && 'fill-current')} />
@@ -357,7 +357,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
           onClick={handleToggleMyDay}
           className={cn(
             'h-8 w-8 p-0',
-            task.isMyDay ? 'text-yellow-500' : 'text-gray-400 hover:text-yellow-500'
+            task.isMyDay ? 'text-blue-600' : 'text-slate-400 hover:text-blue-600'
           )}
         >
           <Sun className={cn('h-4 w-4', task.isMyDay && 'fill-current')} />
@@ -369,7 +369,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 text-gray-400"
+              className="h-8 w-8 p-0 text-slate-400"
               onClick={(e) => e.stopPropagation()}
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -445,7 +445,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onDelete, onEdit }) =>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={(e) => { e.stopPropagation(); handleToggleCancel(e); }}
-              className={task.status === 'CANCELLED' ? 'text-blue-600' : 'text-orange-600'}
+              className={task.status === 'CANCELLED' ? 'text-blue-600' : 'text-slate-600'}
             >
               <Circle className="h-4 w-4 mr-2" />
               {task.status === 'CANCELLED' ? 'Uncancel Task' : 'Cancel Task'}

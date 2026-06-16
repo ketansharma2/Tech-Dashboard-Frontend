@@ -166,9 +166,9 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
 
   const getDueDateColor = (dateStr: string) => {
     const date = parseISO(dateStr);
-    if (isPast(date) && !isToday(date)) return 'text-red-500';
-    if (isToday(date)) return 'text-blue-500';
-    return 'text-gray-600 dark:text-gray-400';
+    if (isPast(date) && !isToday(date)) return 'text-red-600';
+    if (isToday(date)) return 'text-blue-600';
+    return 'text-slate-600 dark:text-slate-400';
   };
 
   return (
@@ -185,24 +185,24 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
       {/* Panel */}
       <div
         className={cn(
-          'fixed right-0 top-0 h-full w-full md:w-96 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 z-50 transform transition-transform duration-300 ease-in-out overflow-hidden flex flex-col',
+          'fixed right-0 top-0 h-full w-full md:w-96 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-700 z-50 transform transition-transform duration-300 ease-in-out overflow-hidden flex flex-col',
           isOpen ? 'translate-x-0' : 'translate-x-full'
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center gap-2">
             <button
               onClick={handleToggleComplete}
               className="flex-shrink-0"
             >
               {task.isCompleted ? (
-                <CheckCircle2 className="h-6 w-6 text-green-500" />
+                <CheckCircle2 className="h-6 w-6 text-emerald-500" />
               ) : (
-                <Circle className="h-6 w-6 text-gray-400 hover:text-gray-600" />
+                <Circle className="h-6 w-6 text-slate-400 hover:text-slate-600" />
               )}
             </button>
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-slate-500">
               {task.isCompleted ? 'Completed' : 'Mark complete'}
             </span>
           </div>
@@ -220,7 +220,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
             onBlur={handleTitleBlur}
             className={cn(
               'text-lg font-semibold border-none shadow-none px-0 focus-visible:ring-0',
-              task.isCompleted && 'line-through text-gray-500'
+              task.isCompleted && 'line-through text-slate-500'
             )}
             placeholder="Task title"
           />
@@ -233,7 +233,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
               onClick={handleToggleMyDay}
               className={cn(
                 'gap-2',
-                task.isMyDay && 'bg-yellow-500 hover:bg-yellow-600 text-white'
+                task.isMyDay && 'bg-blue-600 hover:bg-blue-700 text-white'
               )}
             >
               <Sun className="h-4 w-4" />
@@ -245,7 +245,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
               onClick={handleToggleImportant}
               className={cn(
                 'gap-2',
-                task.isImportant && 'bg-red-500 hover:bg-red-600 text-white'
+                task.isImportant && 'bg-blue-600 hover:bg-blue-700 text-white'
               )}
             >
               <Star className="h-4 w-4" />
@@ -255,7 +255,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
 
           {/* Due Date */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Due Date
             </label>
             <Popover>
@@ -289,7 +289,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
 
           {/* Priority */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Priority
             </label>
             <Select value={task.priority} onValueChange={handlePriorityChange}>
@@ -311,7 +311,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
 
           {/* Status */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Status
             </label>
             <Select value={task.status} onValueChange={handleStatusChange}>
@@ -333,8 +333,8 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
 
           {/* Meeting Info */}
           {task.isMeeting && (
-            <div className="space-y-2 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-              <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400">
+            <div className="space-y-2 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                 <Video className="h-4 w-4" />
                 <span className="text-sm font-medium">Meeting</span>
               </div>
@@ -350,7 +350,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
                 </a>
               )}
               {task.meetingStartTime && task.meetingEndTime && (
-                <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
                   <Clock className="h-4 w-4" />
                   {task.meetingStartTime} - {task.meetingEndTime}
                 </div>
@@ -360,7 +360,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
 
           {/* Description */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Notes
             </label>
             <Textarea
@@ -375,7 +375,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
           {/* Tags */}
           {task.tags && task.tags.length > 0 && (
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Tags
               </label>
               <div className="flex flex-wrap gap-2">
@@ -391,25 +391,25 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
           {/* Assignee */}
           {task.assignee && (
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 Assigned to
               </label>
-              <div className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
+              <div className="flex items-center gap-3 p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                <div className="h-8 w-8 rounded-full bg-slate-600 flex items-center justify-center text-white text-sm font-medium">
                   {task.assignee.firstName[0]}{task.assignee.lastName[0]}
                 </div>
                 <div>
                   <p className="text-sm font-medium">
                     {task.assignee.firstName} {task.assignee.lastName}
                   </p>
-                  <p className="text-xs text-gray-500">{task.assignee.email}</p>
+                  <p className="text-xs text-slate-500">{task.assignee.email}</p>
                 </div>
               </div>
             </div>
           )}
 
           {/* Metadata */}
-          <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-2 text-xs text-gray-500">
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-700 space-y-2 text-xs text-slate-500">
             <p>Created: {format(parseISO(task.createdAt), 'MMM d, yyyy h:mm a')}</p>
             <p>Updated: {format(parseISO(task.updatedAt), 'MMM d, yyyy h:mm a')}</p>
             {task.completedAt && (
@@ -419,7 +419,7 @@ export const TaskDetailPanel: React.FC<TaskDetailPanelProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-700">
           <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
             <AlertDialogTrigger asChild>
               <Button

@@ -23,7 +23,7 @@ export function TaskGroup({
   defaultCollapsed = false,
   emptyMessage,
   icon,
-  headerColor = 'text-gray-700 dark:text-gray-300',
+  headerColor = 'text-slate-700 dark:text-slate-300',
 }: TaskGroupProps) {
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
   const taskCount = count ?? tasks.length;
@@ -38,21 +38,21 @@ export function TaskGroup({
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
         className={cn(
-          "w-full flex items-center justify-between px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-colors group",
+          "w-full flex items-center justify-between px-4 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors group",
           isCollapsed && "mb-0"
         )}
       >
         <div className="flex items-center gap-2">
           {isCollapsed ? (
-            <ChevronRight className="h-4 w-4 text-gray-500" />
+            <ChevronRight className="h-4 w-4 text-slate-500" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-gray-500" />
+            <ChevronDown className="h-4 w-4 text-slate-500" />
           )}
-          {icon && <span className="text-gray-500">{icon}</span>}
+          {icon && <span className="text-slate-500">{icon}</span>}
           <h3 className={cn("font-semibold text-sm", headerColor)}>
             {title}
           </h3>
-          <span className="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">
+          <span className="text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
             {taskCount}
           </span>
         </div>
@@ -62,7 +62,7 @@ export function TaskGroup({
       {!isCollapsed && (
         <div className="mt-2 space-y-2">
           {tasks.length === 0 && emptyMessage ? (
-            <div className="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+            <div className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
               {emptyMessage}
             </div>
           ) : (
