@@ -169,7 +169,7 @@ export default function LoginPage() {
                 </form>
               </Form>
 
-              <div className="mt-6 text-center text-sm">
+              {/* <div className="mt-6 text-center text-sm">
                 <span className="text-muted-foreground">
                   Don&apos;t have an account?{" "}
                 </span>
@@ -179,7 +179,7 @@ export default function LoginPage() {
                 >
                   Sign up
                 </Link>
-              </div>
+              </div> */}
             </CardContent>
           </Card>
         </div>

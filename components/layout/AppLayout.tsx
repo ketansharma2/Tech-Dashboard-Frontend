@@ -6,7 +6,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { RootState, AppDispatch } from '@/store';
 import { queryTasks, setSelectedTask } from '@/store/slices/taskSlice';
-import { Sidebar, MobileSidebar } from '@/components/layout/Sidebar';
+import { DynamicSidebar, MobileDynamicSidebar } from '@/components/layout/DynamicSidebar';
 import { TaskDetailPanel } from '@/components/tasks/TaskDetailPanel';
 import { Button } from '@/components/ui/button';
 import { Menu, X } from 'lucide-react';
@@ -86,11 +86,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     <div className="flex h-screen bg-slate-50 dark:bg-slate-900 overflow-hidden">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex flex-shrink-0">
-        <Sidebar />
+        <DynamicSidebar />
       </div>
 
       {/* Mobile Sidebar */}
-      <MobileSidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+      <MobileDynamicSidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
       {/* Main Content Area */}
       <div className={cn(
