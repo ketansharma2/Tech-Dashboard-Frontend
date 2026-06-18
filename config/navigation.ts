@@ -192,6 +192,13 @@ const hodNav: NavItem[] = [
     roles: ['HOD'],
   },
   {
+    id: 'users',
+    label: 'Users',
+    href: '/users',
+    icon: 'Users',
+    roles: ['HOD'],
+  },
+  {
     id: 'team',
     label: 'Team',
     href: '/team',
@@ -220,6 +227,13 @@ const leadNav: NavItem[] = [
     id: 'team',
     label: 'Team',
     href: '/team',
+    icon: 'Users',
+    roles: ['LEAD'],
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    href: '/users',
     icon: 'Users',
     roles: ['LEAD'],
   },

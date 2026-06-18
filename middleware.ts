@@ -13,6 +13,7 @@ const protectedRoutes = [
   '/reports',
   '/team',
   '/projects',
+  '/users',
 ];
 
 // Public routes that don't require authentication
