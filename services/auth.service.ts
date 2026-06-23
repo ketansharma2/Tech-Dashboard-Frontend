@@ -4,7 +4,7 @@ import {
   LoginCredentials,
   RegisterCredentials,
   RefreshTokenResponse,
-  User,
+  MeResponse,
 } from "@/types/auth.types";
 
 export const authService = {
@@ -37,8 +37,15 @@ export const authService = {
     await axiosInstance.post("/auth/logout");
   },
 
-  async validateUser(): Promise<User> {
-    const response = await axiosInstance.get<User>("/auth/me");
+  async validateUser(): Promise<MeResponse> {
+    const response = await axiosInstance.get<MeResponse>("/auth/me");
+    return response.data;
+  },
+
+  async getPermissions(): Promise<{ permissions: string[] }> {
+    const response = await axiosInstance.get<{ permissions: string[] }>(
+      "/auth/permissions"
+    );
     return response.data;
   },
 };

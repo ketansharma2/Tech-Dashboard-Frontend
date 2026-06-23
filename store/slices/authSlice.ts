@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import Cookies from "js-cookie";
 import { authService } from "@/services/auth.service";
 import { setAccessToken } from "@/lib/axios";
+import { getApiErrorMessage } from "@/lib/apiError";
 import {
   AuthState,
   LoginCredentials,
@@ -12,10 +13,21 @@ import {
 const initialState: AuthState = {
   user: null,
   accessToken: null,
+  permissions: [],
   isAuthenticated: false,
   isLoading: false,
   error: null,
 };
+
+// Fetch the effective permission set once a token is set (axios attaches it).
+async function loadPermissions(): Promise<string[]> {
+  try {
+    const { permissions } = await authService.getPermissions();
+    return permissions ?? [];
+  } catch {
+    return [];
+  }
+}
 
 export const login = createAsyncThunk(
   "auth/login",
@@ -28,11 +40,10 @@ export const login = createAsyncThunk(
         sameSite: "strict",
         expires: 7,
       });
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || "Login failed. Please try again."
-      );
+      const permissions = await loadPermissions();
+      return { ...response, permissions };
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error, "Login failed. Please try again."));
     }
   }
 );
@@ -48,12 +59,19 @@ export const register = createAsyncThunk(
         sameSite: "strict",
         expires: 7,
       });
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || "Registration failed. Please try again."
-      );
+      const permissions = await loadPermissions();
+      return { ...response, permissions };
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error, "Registration failed. Please try again."));
     }
+  }
+);
+
+/** Re-fetch effective permissions (e.g. after a role/permission change). */
+export const refreshPermissions = createAsyncThunk(
+  "auth/refreshPermissions",
+  async () => {
+    return loadPermissions();
   }
 );
 
@@ -63,10 +81,8 @@ export const validateUser = createAsyncThunk(
     try {
       const user = await authService.validateUser();
       return user;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || "Session validation failed."
-      );
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error, "Session validation failed."));
     }
   }
 );
@@ -77,10 +93,8 @@ export const logout = createAsyncThunk(
     try {
       await authService.logout();
       return { success: true };
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || "Logout failed."
-      );
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error, "Logout failed."));
     }
   }
 );
@@ -101,6 +115,7 @@ const authSlice = createSlice({
     clearAuth: (state) => {
       state.user = null;
       state.accessToken = null;
+      state.permissions = [];
       state.isAuthenticated = false;
       state.error = null;
       setAccessToken(null);
@@ -123,6 +138,7 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
+        state.permissions = action.payload.permissions ?? [];
         state.isAuthenticated = true;
         state.error = null;
       })
@@ -138,6 +154,7 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
+        state.permissions = action.payload.permissions ?? [];
         state.isAuthenticated = true;
         state.error = null;
       })
@@ -151,6 +168,7 @@ const authSlice = createSlice({
       .addCase(validateUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload;
+        state.permissions = action.payload.permissions ?? [];
         state.isAuthenticated = true;
         state.error = null;
       })
@@ -158,11 +176,16 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.user = null;
         state.accessToken = null;
+        state.permissions = [];
         state.isAuthenticated = false;
+      })
+      .addCase(refreshPermissions.fulfilled, (state, action) => {
+        state.permissions = action.payload ?? [];
       })
       .addCase(logout.fulfilled, (state) => {
         state.user = null;
         state.accessToken = null;
+        state.permissions = [];
         state.isAuthenticated = false;
         state.error = null;
         state.isLoading = false;
@@ -172,6 +195,7 @@ const authSlice = createSlice({
       .addCase(logout.rejected, (state) => {
         state.user = null;
         state.accessToken = null;
+        state.permissions = [];
         state.isAuthenticated = false;
         state.error = null;
         state.isLoading = false;

@@ -8,8 +8,9 @@ import { cn } from '@/lib/utils';
 import { RootState, AppDispatch } from '@/store';
 import { logout } from '@/store/slices/authSlice';
 import { useAuth } from '@/hooks/usePermissions';
+import { useAuthz } from '@/hooks/useAuthz';
 import { getNavigationForRole } from '@/config/navigation';
-import { Button } from '@/components/ui/button';
+import { permissionNavSections } from '@/config/adminNavigation';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -36,7 +37,6 @@ interface SidebarProps {
 export const DynamicSidebar: React.FC<SidebarProps> = ({
   className,
   isCollapsed = false,
-  onToggleCollapse,
 }) => {
   const pathname = usePathname();
   const router = useRouter();
@@ -52,10 +52,7 @@ export const DynamicSidebar: React.FC<SidebarProps> = ({
 
   const getTaskCount = (itemId: string) => {
     if (!tasks.length) return 0;
-    
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    
+
     switch (itemId) {
       case 'my-day':
         return tasks.filter(t => t.isMyDay && !t.isCompleted).length;
@@ -80,10 +77,13 @@ export const DynamicSidebar: React.FC<SidebarProps> = ({
   };
 
   const getIcon = (iconName: string): LucideIcon => {
-    return (Icons as any)[iconName] || Icons.Circle;
+    const icons = Icons as unknown as Record<string, LucideIcon>;
+    return icons[iconName] || Icons.Circle;
   };
 
-  const NavLink: React.FC<{ item: any; onItemClick?: () => void }> = ({ item, onItemClick }) => {
+  type SidebarNavItem = { id: string; label: string; href: string; icon: string };
+
+  const NavLink: React.FC<{ item: SidebarNavItem; onItemClick?: () => void }> = ({ item, onItemClick }) => {
     const Icon = getIcon(item.icon);
     const active = isActive(item.href);
     const count = getTaskCount(item.id);
@@ -134,6 +134,22 @@ export const DynamicSidebar: React.FC<SidebarProps> = ({
   };
 
   const navigationSections = user?.role ? getNavigationForRole(user.role) : [];
+
+  // Permission-driven sections (dynamic, role-agnostic): each item shows only
+  // when the user holds the required effective permission.
+  const authz = useAuthz();
+  const visiblePermissionSections = permissionNavSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) =>
+        item.permission
+          ? authz.has(item.permission)
+          : item.anyPermissions
+            ? authz.hasAny(item.anyPermissions)
+            : true,
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
 
   return (
     <div
@@ -211,6 +227,23 @@ export const DynamicSidebar: React.FC<SidebarProps> = ({
               </p>
             )}
             
+            <div className="space-y-0.5 mt-1">
+              {section.items.map((item) => (
+                <NavLink key={item.id} item={item} />
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {/* Permission-driven sections (Workspace, Administration) */}
+        {visiblePermissionSections.map((section) => (
+          <div key={section.id}>
+            {!isCollapsed && <Separator className="my-3" />}
+            {!isCollapsed && (
+              <p className="px-3 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                {section.label}
+              </p>
+            )}
             <div className="space-y-0.5 mt-1">
               {section.items.map((item) => (
                 <NavLink key={item.id} item={item} />

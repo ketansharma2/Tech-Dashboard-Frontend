@@ -33,7 +33,8 @@ import {
 import { UserRole } from '@/types/auth.types';
 import { getManagerOptions } from '@/lib/user-utils';
 import { useAuth } from '@/hooks/usePermissions';
-import { can, canManageTargetRole } from '@/lib/userPermissions';
+import { useAuthz } from '@/hooks/useAuthz';
+import { canManageTargetRole } from '@/lib/userPermissions';
 
 const NO_MANAGER = 'NONE';
 const NO_DEPARTMENT = 'NONE';
@@ -168,14 +169,15 @@ function UserForm({
   const [submitting, setSubmitting] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { userRole } = useAuth();
+  const { has } = useAuthz();
 
-  // Role options are gated by the central policy: you can only assign roles you
-  // may manage, and only SUPERADMIN may change an existing user's role.
+  // Role options are gated by the role hierarchy; changing an existing user's
+  // role requires the user.assign permission (resolved from the backend).
   const assignableRoles = React.useMemo(
     () => ROLE_OPTIONS.filter((opt) => canManageTargetRole(userRole, opt.value)),
     [userRole],
   );
-  const roleLocked = mode === 'edit' && !can(userRole, 'ASSIGN_ROLE');
+  const roleLocked = mode === 'edit' && !has('user.assign');
 
   const set = <K extends keyof UserFormValues>(key: K, value: UserFormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));

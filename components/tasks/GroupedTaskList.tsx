@@ -108,7 +108,7 @@ export function GroupedTaskList({ tasks, filter, showCompleted = false }: Groupe
           <div className="space-y-1">
             <TaskGroup
               title="Earlier"
-              tasks={groups.earlier}
+              tasks={groups.overdue}
               icon={<AlertCircle className="h-4 w-4" />}
               headerColor="text-red-600 dark:text-red-400"
               emptyMessage="No overdue tasks"

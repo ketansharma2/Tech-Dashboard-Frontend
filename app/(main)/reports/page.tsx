@@ -2,11 +2,11 @@
 
 import { PageHeader } from '@/components/common/PageHeader';
 import { ComingSoon } from '@/components/common/ComingSoon';
-import { RoleGuard } from '@/components/guards/RoleGuard';
+import { PermissionRoute } from '@/components/authz/PermissionRoute';
 
 export default function ReportsPage() {
   return (
-    <RoleGuard allowedRoles={['SUPERADMIN', 'ADMIN', 'HOD', 'LEAD']}>
+    <PermissionRoute permission="report.view">
       <div className="h-full overflow-auto p-6 bg-white dark:bg-slate-900">
         <PageHeader
           title="Reports"
@@ -28,6 +28,6 @@ export default function ReportsPage() {
           />
         </div>
       </div>
-    </RoleGuard>
+    </PermissionRoute>
   );
 }

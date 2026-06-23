@@ -2,11 +2,11 @@
 
 import { PageHeader } from '@/components/common/PageHeader';
 import { ComingSoon } from '@/components/common/ComingSoon';
-import { RoleGuard } from '@/components/guards/RoleGuard';
+import { PermissionRoute } from '@/components/authz/PermissionRoute';
 
 export default function SystemSettingsPage() {
   return (
-    <RoleGuard allowedRoles={['SUPERADMIN']}>
+    <PermissionRoute permission="settings.view">
       <div className="h-full overflow-auto p-6 bg-white dark:bg-slate-900">
         <PageHeader
           title="System Settings"
@@ -28,6 +28,6 @@ export default function SystemSettingsPage() {
           />
         </div>
       </div>
-    </RoleGuard>
+    </PermissionRoute>
   );
 }

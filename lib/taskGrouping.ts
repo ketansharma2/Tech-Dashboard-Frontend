@@ -23,6 +23,7 @@ export interface PlannedGroups {
   today: Task[];
   tomorrow: Task[];
   thisWeek: Task[];
+  nextWeek: Task[];
   later: Task[];
 }
 
@@ -31,6 +32,7 @@ export interface StatusGroups {
   todo: Task[];
   inProgress: Task[];
   review: Task[];
+  blocked: Task[];
   completed: Task[];
 }
 
@@ -98,12 +100,14 @@ export function groupTasksByDate(tasks: Task[]): PlannedGroups {
   const tomorrowStart = startOfDay(addDays(now, 1));
   const tomorrowEnd = endOfDay(addDays(now, 1));
   const thisWeekEnd = endOfWeek(now, { weekStartsOn: 0 });
+  const nextWeekEnd = endOfWeek(addDays(now, 7), { weekStartsOn: 0 });
 
   const groups: PlannedGroups = {
     overdue: [],
     today: [],
     tomorrow: [],
     thisWeek: [],
+    nextWeek: [],
     later: [],
   };
 
@@ -123,6 +127,8 @@ export function groupTasksByDate(tasks: Task[]): PlannedGroups {
       groups.tomorrow.push(task);
     } else if (dueDate > tomorrowEnd && dueDate <= thisWeekEnd) {
       groups.thisWeek.push(task);
+    } else if (dueDate > thisWeekEnd && dueDate <= nextWeekEnd) {
+      groups.nextWeek.push(task);
     } else {
       groups.later.push(task);
     }
@@ -137,6 +143,7 @@ export function groupTasksByStatus(tasks: Task[]): StatusGroups {
     todo: [],
     inProgress: [],
     review: [],
+    blocked: [],
     completed: [],
   };
 
