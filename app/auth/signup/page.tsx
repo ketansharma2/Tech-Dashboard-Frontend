@@ -23,6 +23,7 @@ import {
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAppSelector } from "@/hooks/useAppSelector";
 import { register } from "@/store/slices/authSlice";
+import { Logo } from "@/components/common";
 
 const signupSchema = z
   .object({
@@ -76,50 +77,32 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen flex">
       {/* Left Side - Branding */}
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary/10 via-primary/5 to-background items-center justify-center p-8">
-        <div className="max-w-md space-y-6 text-center">
-          <div className="space-y-2">
-            <h2 className="text-4xl font-bold tracking-tight">
-              Join Tech Dashboard
-            </h2>
-            <p className="text-xl text-muted-foreground">
-              Start managing your business efficiently today
-            </p>
-          </div>
+      <div className="hidden lg:flex flex-1 relative overflow-hidden bg-gradient-to-br from-[#16307a] via-[#274fb0] to-[#3b82f6] items-center justify-center p-8">
+        {/* Soft brand glows */}
+        <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-[#5bbf46]/20 blur-3xl" />
+
+        <div className="relative max-w-md space-y-8 text-center">
+          <Logo variant="white" className="w-72 mx-auto" priority />
+          <p className="text-xl text-blue-50/90">
+            Join · Connect · Grow — start hiring smarter today
+          </p>
           <div className="space-y-4 text-left">
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center mt-1">
-                <div className="w-2 h-2 rounded-full bg-primary" />
+            {[
+              { title: "Quick Setup", desc: "Get started in minutes with our intuitive interface" },
+              { title: "Team Collaboration", desc: "Work together seamlessly with your team" },
+              { title: "24/7 Support", desc: "Our team is always here to help you succeed" },
+            ].map((feature) => (
+              <div key={feature.title} className="flex items-start space-x-3">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/15 flex items-center justify-center mt-1">
+                  <div className="w-2 h-2 rounded-full bg-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white">{feature.title}</h3>
+                  <p className="text-sm text-blue-100/80">{feature.desc}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold">Quick Setup</h3>
-                <p className="text-sm text-muted-foreground">
-                  Get started in minutes with our intuitive interface
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center mt-1">
-                <div className="w-2 h-2 rounded-full bg-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Team Collaboration</h3>
-                <p className="text-sm text-muted-foreground">
-                  Work together seamlessly with your team
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center mt-1">
-                <div className="w-2 h-2 rounded-full bg-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold">24/7 Support</h3>
-                <p className="text-sm text-muted-foreground">
-                  Our team is always here to help you succeed
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -127,11 +110,14 @@ export default function SignupPage() {
       {/* Right Side - Form */}
       <div className="flex-1 flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-md space-y-8">
-          <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">Create an account</h1>
-            <p className="text-muted-foreground">
-              Enter your information to get started
-            </p>
+          <div className="flex flex-col items-center space-y-4 text-center">
+            <Logo variant="default" className="h-10" priority />
+            <div className="space-y-2">
+              <h1 className="text-3xl font-bold tracking-tight">Create an account</h1>
+              <p className="text-muted-foreground">
+                Enter your information to get started
+              </p>
+            </div>
           </div>
 
           <Card>

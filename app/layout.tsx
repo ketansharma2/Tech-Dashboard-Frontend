@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tech Dashboard - Business Management Solution",
-  description: "Complete business management solution with real-time analytics",
+  title: "Maven Jobs — Internal Dashboard",
+  description: "Maven Jobs · Join, Connect, Grow — recruitment and business management dashboard with real-time analytics.",
 };
 
 export default function RootLayout({

@@ -23,6 +23,7 @@ import {
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAppSelector } from "@/hooks/useAppSelector";
 import { login } from "@/store/slices/authSlice";
+import { Logo } from "@/components/common";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -75,11 +76,14 @@ export default function LoginPage() {
       {/* Left Side - Form */}
       <div className="flex-1 flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-md space-y-8">
-          <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">Welcome back</h1>
-            <p className="text-muted-foreground">
-              Enter your credentials to access your account
-            </p>
+          <div className="flex flex-col items-center space-y-4 text-center">
+            <Logo variant="default" className="h-10" priority />
+            <div className="space-y-2">
+              <h1 className="text-3xl font-bold tracking-tight">Welcome back</h1>
+              <p className="text-muted-foreground">
+                Enter your credentials to access your account
+              </p>
+            </div>
           </div>
 
           <Card>
@@ -186,50 +190,32 @@ export default function LoginPage() {
       </div>
 
       {/* Right Side - Branding */}
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary/10 via-primary/5 to-background items-center justify-center p-8">
-        <div className="max-w-md space-y-6 text-center">
-          <div className="space-y-2">
-            <h2 className="text-4xl font-bold tracking-tight">
-              Tech Dashboard
-            </h2>
-            <p className="text-xl text-muted-foreground">
-              Your complete business management solution
-            </p>
-          </div>
+      <div className="hidden lg:flex flex-1 relative overflow-hidden bg-gradient-to-br from-[#16307a] via-[#274fb0] to-[#3b82f6] items-center justify-center p-8">
+        {/* Soft brand glows */}
+        <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-[#5bbf46]/20 blur-3xl" />
+
+        <div className="relative max-w-md space-y-8 text-center">
+          <Logo variant="white" className="w-72 mx-auto" priority />
+          <p className="text-xl text-blue-50/90">
+            Join · Connect · Grow — your complete recruitment management solution
+          </p>
           <div className="space-y-4 text-left">
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center mt-1">
-                <div className="w-2 h-2 rounded-full bg-primary" />
+            {[
+              { title: "Real-time Analytics", desc: "Monitor your hiring metrics in real-time" },
+              { title: "Secure & Reliable", desc: "Enterprise-grade security for your data" },
+              { title: "Easy Integration", desc: "Seamlessly integrate with your existing tools" },
+            ].map((feature) => (
+              <div key={feature.title} className="flex items-start space-x-3">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/15 flex items-center justify-center mt-1">
+                  <div className="w-2 h-2 rounded-full bg-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white">{feature.title}</h3>
+                  <p className="text-sm text-blue-100/80">{feature.desc}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold">Real-time Analytics</h3>
-                <p className="text-sm text-muted-foreground">
-                  Monitor your business metrics in real-time
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center mt-1">
-                <div className="w-2 h-2 rounded-full bg-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Secure & Reliable</h3>
-                <p className="text-sm text-muted-foreground">
-                  Enterprise-grade security for your data
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center mt-1">
-                <div className="w-2 h-2 rounded-full bg-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Easy Integration</h3>
-                <p className="text-sm text-muted-foreground">
-                  Seamlessly integrate with your existing tools
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

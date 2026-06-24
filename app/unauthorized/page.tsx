@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, ArrowLeft, Home, Shield } from 'lucide-react';
 import { useAuth } from '@/hooks/usePermissions';
 import { AccessControl } from '@/utils/permissions';
+import { Logo } from '@/components/common';
 
 export default function UnauthorizedPage() {
   const router = useRouter();
@@ -33,6 +34,7 @@ export default function UnauthorizedPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
+          <Logo variant="default" className="h-8 mx-auto mb-6" priority />
           <div className="mx-auto mb-4">
             <Shield className="h-12 w-12 text-red-500" />
           </div>

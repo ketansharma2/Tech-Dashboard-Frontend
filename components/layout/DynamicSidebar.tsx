@@ -17,6 +17,7 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { VisuallyHidden } from '@/components/ui/visually-hidden';
+import { Logo } from '@/components/common';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -160,6 +161,22 @@ export const DynamicSidebar: React.FC<SidebarProps> = ({
         className
       )}
     >
+      {/* Brand */}
+      <div
+        className={cn(
+          'flex items-center h-16 border-b border-slate-200 dark:border-slate-800',
+          isCollapsed ? 'justify-center px-2' : 'px-4'
+        )}
+      >
+        <Link href="/dashboard" className="flex items-center" aria-label="Maven Jobs home">
+          {isCollapsed ? (
+            <Logo variant="mark" className="h-8" priority />
+          ) : (
+            <Logo variant="default" className="h-8" priority />
+          )}
+        </Link>
+      </div>
+
       {/* User Profile Header */}
       <div className="p-3 border-b border-slate-200 dark:border-slate-800">
         <DropdownMenu>
