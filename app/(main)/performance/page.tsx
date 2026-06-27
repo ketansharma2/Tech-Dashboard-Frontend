@@ -17,7 +17,9 @@ import { KpiGrid } from '@/components/performance/KpiCard';
 import { PerformanceCharts } from '@/components/performance/PerformanceCharts';
 import { MemberTable } from '@/components/performance/MemberTable';
 import { TargetsDialog } from '@/components/performance/TargetsDialog';
+import { ExportMenu } from '@/components/performance/ExportMenu';
 import { departmentLabel } from '@/lib/performanceFormat';
+import { downloadCsv } from '@/lib/exportCsv';
 import { PerformanceQueryParams } from '@/services/performance.service';
 
 const DEFAULT_FILTERS: PerformanceFilterValue = {
@@ -63,27 +65,72 @@ function PerformancePageInner() {
 
   const scope = dashboard?.scope;
 
+  const handleExportCsv = React.useCallback(() => {
+    if (!dashboard) return;
+    const meta = [
+      ['Team Performance'],
+      ['Scope', departmentLabel(dashboard.scope.department)],
+      [
+        'Period',
+        `${dashboard.scope.range.from.slice(0, 10)} to ${dashboard.scope.range.to.slice(0, 10)}`,
+      ],
+      [],
+    ];
+    const header = [
+      'Member',
+      'Email',
+      'Role',
+      'Department',
+      'Completion %',
+      'On-time %',
+      'Cycle (days)',
+      'Completed',
+      'Active',
+      'Overdue',
+      'Last active',
+    ];
+    const rows = dashboard.members.map((m) => [
+      m.name,
+      m.email,
+      m.role,
+      m.department ?? '',
+      m.completionRate,
+      m.onTimeRate,
+      m.cycleAvgDays,
+      m.completedTasks,
+      m.activeTasks,
+      m.overdueTasks,
+      m.lastActiveAt ? m.lastActiveAt.slice(0, 10) : '',
+    ]);
+    downloadCsv(`team-performance-${dashboard.scope.range.preset}`, [...meta, header, ...rows]);
+  }, [dashboard]);
+
   return (
     <div className="h-full overflow-auto bg-white p-6 dark:bg-slate-900">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="perf-print-area mx-auto max-w-7xl space-y-6">
         <PageHeader
           title="Team Performance"
           description="Workload, throughput, timeliness and engagement across your team."
           actions={
-            <PermissionGate permission="performance.manage_targets">
-              <TargetsDialog onSaved={load} />
-            </PermissionGate>
+            <div className="flex items-center gap-2 no-print">
+              <ExportMenu onDownloadCsv={handleExportCsv} csvLabel="Members CSV" disabled={!dashboard} />
+              <PermissionGate permission="performance.manage_targets">
+                <TargetsDialog onSaved={load} />
+              </PermissionGate>
+            </div>
           }
         />
 
-        <PerformanceFilters
-          value={filters}
-          onChange={setFilters}
-          showDepartment={isOrgAdmin}
-          onRefresh={load}
-          isLoading={isDashboardLoading}
-          lastUpdated={lastUpdated}
-        />
+        <div className="no-print">
+          <PerformanceFilters
+            value={filters}
+            onChange={setFilters}
+            showDepartment={isOrgAdmin}
+            onRefresh={load}
+            isLoading={isDashboardLoading}
+            lastUpdated={lastUpdated}
+          />
+        </div>
 
         {scope && (
           <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">

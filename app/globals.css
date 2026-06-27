@@ -192,3 +192,47 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+
+/* ---------------------------------------------------------------------------
+ * Print / "Save as PDF" support. Used by the Team Performance dashboard:
+ * mark the printable region with `.perf-print-area`, hide app chrome with
+ * `[data-print-hide]`, and hide in-page controls with `.no-print`.
+ * ------------------------------------------------------------------------- */
+@media print {
+  [data-print-hide],
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  /* Print only the marked region, regardless of ancestor overflow clipping. */
+  body * {
+    visibility: hidden;
+  }
+  .perf-print-area,
+  .perf-print-area * {
+    visibility: visible;
+  }
+  .perf-print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 16px;
+  }
+
+  /* Keep cards and charts from splitting across page breaks. */
+  .perf-print-area [data-slot='card'],
+  .perf-print-area .recharts-responsive-container {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

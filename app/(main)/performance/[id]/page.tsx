@@ -27,6 +27,8 @@ import { KpiGrid } from '@/components/performance/KpiCard';
 import { ThroughputChart } from '@/components/performance/charts/ThroughputChart';
 import { StatusDonut } from '@/components/performance/charts/StatusDonut';
 import { PriorityBar } from '@/components/performance/charts/PriorityBar';
+import { ExportMenu } from '@/components/performance/ExportMenu';
+import { downloadCsv } from '@/lib/exportCsv';
 import {
   departmentLabel,
   statusMeta,
@@ -146,16 +148,52 @@ function MemberDetailInner({ memberId }: { memberId: string }) {
 
   const member = memberDetail?.member;
 
+  const handleExportCsv = React.useCallback(() => {
+    if (!memberDetail) return;
+    const m = memberDetail.member;
+    const meta = [
+      [`Performance — ${m.firstName} ${m.lastName}`],
+      ['Email', m.email],
+      [
+        'Period',
+        `${memberDetail.scope.range.from.slice(0, 10)} to ${memberDetail.scope.range.to.slice(0, 10)}`,
+      ],
+      [],
+      ['Recent tasks'],
+    ];
+    const header = ['Title', 'Status', 'Priority', 'Due', 'Completed', 'Created'];
+    const rows = memberDetail.recentTasks.map((t) => [
+      t.title,
+      statusMeta(t.status).label,
+      priorityMeta(t.priority).label,
+      t.dueDate ? t.dueDate.slice(0, 10) : '',
+      t.completedAt ? t.completedAt.slice(0, 10) : '',
+      t.createdAt.slice(0, 10),
+    ]);
+    downloadCsv(`performance-${m.firstName}-${m.lastName}`.toLowerCase(), [
+      ...meta,
+      header,
+      ...rows,
+    ]);
+  }, [memberDetail]);
+
   return (
     <div className="h-full overflow-auto bg-white p-6 dark:bg-slate-900">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <Link
-          href="/performance"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to team
-        </Link>
+      <div className="perf-print-area mx-auto max-w-7xl space-y-6">
+        <div className="flex items-center justify-between no-print">
+          <Link
+            href="/performance"
+            className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to team
+          </Link>
+          <ExportMenu
+            onDownloadCsv={handleExportCsv}
+            csvLabel="Tasks CSV"
+            disabled={!memberDetail}
+          />
+        </div>
 
         {member && (
           <Card className="gap-0">
@@ -195,13 +233,15 @@ function MemberDetailInner({ memberId }: { memberId: string }) {
           </Card>
         )}
 
-        <PerformanceFilters
-          value={filters}
-          onChange={setFilters}
-          showDepartment={false}
-          onRefresh={load}
-          isLoading={isMemberLoading}
-        />
+        <div className="no-print">
+          <PerformanceFilters
+            value={filters}
+            onChange={setFilters}
+            showDepartment={false}
+            onRefresh={load}
+            isLoading={isMemberLoading}
+          />
+        </div>
 
         {memberError && (
           <div className="flex items-center gap-2 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
