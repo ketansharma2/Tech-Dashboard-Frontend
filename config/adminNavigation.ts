@@ -25,6 +25,7 @@ export const permissionNavSections: PermissionNavSection[] = [
     label: 'Workspace',
     items: [
       { id: 'projects', label: 'Projects', href: '/projects', icon: 'FolderKanban', permission: 'project.view' },
+      { id: 'performance', label: 'Team Performance', href: '/performance', icon: 'Gauge', permission: 'performance.view' },
       { id: 'reports', label: 'Reports', href: '/reports', icon: 'FileText', permission: 'report.view' },
       { id: 'analytics', label: 'Analytics', href: '/analytics', icon: 'BarChart3', permission: 'report.view' },
     ],
