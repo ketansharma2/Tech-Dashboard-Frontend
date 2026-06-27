@@ -7,6 +7,27 @@ export function formatKpiValue(value: number, unit: KpiUnit): string {
   return `${value}`;
 }
 
+/**
+ * Client-side RAG status, mirroring the backend `statusFor` thresholds so the
+ * per-member table colours match the team KPI cards. Returns null when there is
+ * no target to compare against.
+ */
+export function kpiStatus(
+  value: number,
+  target: number | null | undefined,
+  higherIsBetter: boolean,
+): KpiStatus {
+  if (target === null || target === undefined) return null;
+  if (higherIsBetter) {
+    if (value >= target) return 'green';
+    if (value >= target * 0.8) return 'amber';
+    return 'red';
+  }
+  if (value <= target) return 'green';
+  if (value <= target * 1.25) return 'amber';
+  return 'red';
+}
+
 export interface RagClasses {
   dot: string;
   border: string;

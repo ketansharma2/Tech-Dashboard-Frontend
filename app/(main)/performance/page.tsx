@@ -14,6 +14,7 @@ import {
 } from '@/components/performance/PerformanceFilters';
 import { KpiGrid } from '@/components/performance/KpiCard';
 import { PerformanceCharts } from '@/components/performance/PerformanceCharts';
+import { MemberTable } from '@/components/performance/MemberTable';
 import { departmentLabel } from '@/lib/performanceFormat';
 import { PerformanceQueryParams } from '@/services/performance.service';
 
@@ -103,7 +104,7 @@ function PerformancePageInner() {
             <div className="space-y-6">
               <KpiGrid kpis={dashboard.kpis} />
               <PerformanceCharts dashboard={dashboard} />
-              {/* Member breakdown (Module 6) renders here. */}
+              <MemberTable members={dashboard.members} targets={dashboard.targets} />
             </div>
           )
         ) : null}
