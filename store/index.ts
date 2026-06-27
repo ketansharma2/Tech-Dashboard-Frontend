@@ -5,6 +5,7 @@ import userReducer from "./slices/userSlice";
 import roleReducer from "./slices/roleSlice";
 import assistantReducer from "./slices/assistantSlice";
 import auditReducer from "./slices/auditSlice";
+import performanceReducer from "./slices/performanceSlice";
 
 export const store = configureStore({
   reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
     roles: roleReducer,
     assistants: assistantReducer,
     audit: auditReducer,
+    performance: performanceReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
