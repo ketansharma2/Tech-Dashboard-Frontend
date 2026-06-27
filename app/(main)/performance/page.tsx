@@ -4,6 +4,7 @@ import React from 'react';
 import { AlertCircle, Users } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PermissionRoute } from '@/components/authz/PermissionRoute';
+import { PermissionGate } from '@/components/authz/PermissionGate';
 import { Card } from '@/components/ui/card';
 import { useAppDispatch } from '@/hooks/useAppDispatch';
 import { useAppSelector } from '@/hooks/useAppSelector';
@@ -15,6 +16,7 @@ import {
 import { KpiGrid } from '@/components/performance/KpiCard';
 import { PerformanceCharts } from '@/components/performance/PerformanceCharts';
 import { MemberTable } from '@/components/performance/MemberTable';
+import { TargetsDialog } from '@/components/performance/TargetsDialog';
 import { departmentLabel } from '@/lib/performanceFormat';
 import { PerformanceQueryParams } from '@/services/performance.service';
 
@@ -67,6 +69,11 @@ function PerformancePageInner() {
         <PageHeader
           title="Team Performance"
           description="Workload, throughput, timeliness and engagement across your team."
+          actions={
+            <PermissionGate permission="performance.manage_targets">
+              <TargetsDialog onSaved={load} />
+            </PermissionGate>
+          }
         />
 
         <PerformanceFilters
