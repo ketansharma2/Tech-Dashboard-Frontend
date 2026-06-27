@@ -13,6 +13,7 @@ import {
   PerformanceFilterValue,
 } from '@/components/performance/PerformanceFilters';
 import { KpiGrid } from '@/components/performance/KpiCard';
+import { PerformanceCharts } from '@/components/performance/PerformanceCharts';
 import { departmentLabel } from '@/lib/performanceFormat';
 import { PerformanceQueryParams } from '@/services/performance.service';
 
@@ -101,7 +102,8 @@ function PerformancePageInner() {
           ) : (
             <div className="space-y-6">
               <KpiGrid kpis={dashboard.kpis} />
-              {/* Charts (Module 5) and member breakdown (Module 6) render here. */}
+              <PerformanceCharts dashboard={dashboard} />
+              {/* Member breakdown (Module 6) renders here. */}
             </div>
           )
         ) : null}

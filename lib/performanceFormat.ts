@@ -78,3 +78,39 @@ export function departmentLabel(department: string | null | undefined): string {
   if (!department) return 'All departments';
   return DEPARTMENT_LABELS[department] ?? department;
 }
+
+/* ----------------------------- chart metadata ----------------------------- */
+
+export interface ChartMeta {
+  label: string;
+  /** Hex so it renders consistently inside recharts SVG (no CSS var resolution). */
+  color: string;
+}
+
+export const STATUS_META: Record<string, ChartMeta> = {
+  TODO: { label: 'To do', color: '#94a3b8' },
+  IN_PROGRESS: { label: 'In progress', color: '#3b82f6' },
+  COMPLETED: { label: 'Completed', color: '#10b981' },
+  CANCELLED: { label: 'Cancelled', color: '#f43f5e' },
+};
+
+export const PRIORITY_META: Record<string, ChartMeta> = {
+  LOW: { label: 'Low', color: '#94a3b8' },
+  MEDIUM: { label: 'Medium', color: '#3b82f6' },
+  HIGH: { label: 'High', color: '#f59e0b' },
+  URGENT: { label: 'Urgent', color: '#f43f5e' },
+};
+
+export function statusMeta(key: string): ChartMeta {
+  return STATUS_META[key] ?? { label: key, color: '#94a3b8' };
+}
+
+export function priorityMeta(key: string): ChartMeta {
+  return PRIORITY_META[key] ?? { label: key, color: '#94a3b8' };
+}
+
+export const CHART_COLORS = {
+  created: '#6366f1',
+  completed: '#10b981',
+  workload: '#3b82f6',
+};
