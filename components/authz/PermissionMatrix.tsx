@@ -8,6 +8,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PermissionCatalogModule } from '@/services/permission.service';
+import { DEPARTMENT_LABELS, Department, ROLE_META } from '@/types/user.types';
+import { UserRole } from '@/types/auth.types';
 
 interface PermissionMatrixProps {
   catalog: PermissionCatalogModule[];
@@ -110,6 +112,15 @@ export function PermissionMatrix({
     return 'indeterminate';
   };
 
+  /** e.g. "Marketing only", "HOD, Admin only", or null when unrestricted. */
+  const restrictionLabel = (departments: string[], roles: string[]): string | null => {
+    const parts = [
+      ...departments.map((d) => DEPARTMENT_LABELS[d as Department] ?? d),
+      ...roles.map((r) => ROLE_META[r as UserRole]?.label ?? r),
+    ];
+    return parts.length > 0 ? `${parts.join(', ')} only` : null;
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -177,6 +188,15 @@ export function PermissionMatrix({
                 <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   {mod.label}
                 </span>
+                {restrictionLabel(mod.restrictedDepartments, mod.restrictedRoles) && (
+                  <Badge
+                    variant="secondary"
+                    className="text-xs"
+                    title="Role grants below only take effect for users matching this restriction"
+                  >
+                    {restrictionLabel(mod.restrictedDepartments, mod.restrictedRoles)}
+                  </Badge>
+                )}
                 <Badge variant="outline" className="ml-auto text-xs">
                   {mod.permissions.filter((p) => selectedSet.has(p.key)).length}/
                   {mod.permissions.length}
@@ -187,6 +207,11 @@ export function PermissionMatrix({
                 <div className="grid grid-cols-1 gap-x-6 gap-y-1 px-4 py-3 sm:grid-cols-2 lg:grid-cols-3">
                   {mod.permissions.map((p) => {
                     const allowed = isAllowed(p.key);
+                    // Already shown at the module header when uniform across the module.
+                    const rowRestriction =
+                      mod.restrictedDepartments.length === 0 && mod.restrictedRoles.length === 0
+                        ? restrictionLabel(p.restrictedDepartments, p.restrictedRoles)
+                        : null;
                     return (
                       <label
                         key={p.key}
@@ -206,6 +231,11 @@ export function PermissionMatrix({
                         <span className="text-slate-700 dark:text-slate-300">
                           {p.label}
                         </span>
+                        {rowRestriction && (
+                          <Badge variant="secondary" className="text-[10px]">
+                            {rowRestriction}
+                          </Badge>
+                        )}
                         {!allowed && <Lock className="h-3 w-3 text-slate-400" />}
                       </label>
                     );

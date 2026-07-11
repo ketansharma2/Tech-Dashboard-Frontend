@@ -3,14 +3,13 @@ import { UserRole } from '@/types/auth.types';
 
 /* ----------------------------- shared ----------------------------- */
 
-export type Department = 'TECH' | 'MARKETING' | 'HR' | 'SALES' | 'OPERATIONS';
+export type Department = 'TECH' | 'DATA' | 'MANAGEMENT' | 'MARKETING';
 
 export const DEPARTMENTS: Department[] = [
   'TECH',
+  'DATA',
+  'MANAGEMENT',
   'MARKETING',
-  'HR',
-  'SALES',
-  'OPERATIONS',
 ];
 
 export type PerfRange = '7d' | '30d' | '90d' | 'month' | 'quarter' | 'custom';

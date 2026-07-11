@@ -89,10 +89,9 @@ export function rangeLabel(preset: PerfRange): string {
 
 const DEPARTMENT_LABELS: Record<string, string> = {
   TECH: 'Engineering',
+  DATA: 'Data',
+  MANAGEMENT: 'Management',
   MARKETING: 'Marketing',
-  HR: 'People',
-  SALES: 'Sales',
-  OPERATIONS: 'Operations',
 };
 
 export function departmentLabel(department: string | null | undefined): string {

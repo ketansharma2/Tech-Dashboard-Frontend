@@ -8,15 +8,14 @@ import { UserRole } from './auth.types';
  * timeline is driven by audit-log actions.
  */
 
-export type Department = 'TECH' | 'MARKETING' | 'HR' | 'SALES' | 'OPERATIONS';
+export type Department = 'TECH' | 'DATA' | 'MANAGEMENT' | 'MARKETING';
 export type UserStatus = 'ACTIVE' | 'INACTIVE';
 
 export const DEPARTMENT_LABELS: Record<Department, string> = {
   TECH: 'Tech',
+  DATA: 'Data',
+  MANAGEMENT: 'Management',
   MARKETING: 'Marketing',
-  HR: 'HR',
-  SALES: 'Sales',
-  OPERATIONS: 'Operations',
 };
 
 export const DEPARTMENT_OPTIONS: { value: Department; label: string }[] = (
